@@ -2,6 +2,21 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.1.1 — 2026-12-03
+
+`CalendarMonth` lets the app decide the order of the events and how each one looks. Nothing changes on screen unless you use the new props.
+
+Released as a patch on purpose: it is additive and opt-in (strictly a minor), and Live needs it right away.
+
+- **`compareEvents` on `CalendarMonth`.** Orders the events inside each day and the shows inside a tour. Pass a comparator `(a, b) => number`, or `false` to keep the order of the `events` array. Without it, events still sort by time and then by title.
+- **`icon` on each event.** Replaces the accent dot of the pill. A show inside a tour keeps its rail and shows the icon next to it. An `<svg>` is sized to 12px.
+- **`attributes` on each event.** `data-*` attributes for the event's chip, applied in the day cell, in the tour stack, on the tour header and in the "+N" popover. Use them to style or target an event instead of relying on its position.
+- **`popoverClassName` on `CalendarMonth`.** Class for the "+N" popover content. The popover renders in a portal, so this is how the calendar's own styles reach it.
+- `onSelectEvent` already fired for the events in the "+N" popover. A test now covers it.
+- New types: `CalendarMonthEventAttributes`, `CalendarMonthCompareEvents`.
+
+**What Live can delete:** the copy of the comparator in `sortCalendarDayEvents`, and `stampCalendarMonthEventBadges` with its `MutationObserver`. Pass the order, the icon, the attributes and the popover class through props instead, and put the time back after the show title ("Maná - 21:00").
+
 ## v2.1.0 — 2026-11-20
 
 Table and DataTable additions that came out of the Live table audit, plus the defaults chosen in the design workshop for fields, the calendar and underline tabs.
