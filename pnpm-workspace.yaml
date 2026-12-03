@@ -7,3 +7,16 @@ minimumReleaseAge: 10080
 # colateral: `prepare` no corre solo; después de clonar, `pnpm run prepare` activa
 # los git hooks. Si una dependencia necesita build, va en `allowBuilds` (mapa).
 ignoreScripts: true
+
+# Transitivas con advisories Critical/High (gate de PR a main, UI-12):
+# - cross-spawn GHSA-ghv9-86vm-4v8m (critical) → fix en 7.1.0. Viene de ESLint y Storybook.
+# - ws GHSA-37g9-w4hg-h9qr (high) → fix en 8.23.0. Viene de Storybook.
+overrides:
+  cross-spawn: 7.1.2
+  ws: 8.23.0
+
+# Excepciones a la cuarentena, con pin exacto y aprobación del dev.
+# cross-spawn@7.1.2: fix de un advisory critical publicado el 2026-11-29. Aprobado por Nico
+# el 2026-12-03. Sacarla cuando pase la cuarentena (2026-12-06).
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
