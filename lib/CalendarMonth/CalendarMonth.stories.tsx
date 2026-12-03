@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { addDays, startOfDay, startOfMonth } from "date-fns";
 import { es } from "date-fns/locale";
+import { Megaphone, Music, Ticket } from "lucide-react";
 import { CalendarMonth, type CalendarMonthEvent } from "./CalendarMonth";
 
 const meta = {
@@ -555,6 +556,71 @@ function OverlappingSpansCalendar() {
     />
   );
 }`,
+      },
+    },
+  },
+};
+
+/**
+ * The consumer decides the order and the look of each event. `compareEvents`
+ * sorts each day (here show → sale → announcement, which is neither by time nor
+ * by title; `false` keeps the array's order). `icon` replaces the accent dot and
+ * `attributes` puts `data-*` on the chip. Both reach the "+N" popover too, which
+ * takes `popoverClassName` so the app's calendar styles apply inside the portal.
+ */
+function ConsumerOrderShowcase() {
+  const day = new Date(2026, 5, 17);
+  const rank = { show: 0, sale: 1, announcement: 2 };
+  const kindOf = (ev: CalendarMonthEvent) =>
+    ev.attributes?.["data-kind"] as keyof typeof rank;
+  const events: CalendarMonthEvent[] = [
+    { id: "a1", date: day, title: "Anuncio line-up", color: "orange", icon: <Megaphone />, attributes: { "data-kind": "announcement" } },
+    { id: "s1", date: day, time: "10:00", title: "Preventa Visa", color: "emerald", icon: <Ticket />, attributes: { "data-kind": "sale" } },
+    { id: "s2", date: day, time: "12:00", title: "Venta general", color: "emerald", icon: <Ticket />, attributes: { "data-kind": "sale" } },
+    { id: "m1", date: day, title: "Maná - 21:00", color: "blue", icon: <Music />, attributes: { "data-kind": "show" } },
+  ];
+
+  return (
+    <Frame>
+      <CalendarMonth
+        month={anchor}
+        events={events}
+        locale={es}
+        compareEvents={(a, b) => rank[kindOf(a)] - rank[kindOf(b)]}
+        popoverClassName="business-calendar-month"
+        onSelectEvent={(ev) => console.log("select", ev.id)}
+        today={null}
+      />
+    </Frame>
+  );
+}
+
+export const ConsumerOrderAndIcons: Story = {
+  name: "Consumer order, icons and attributes",
+  render: () => <ConsumerOrderShowcase />,
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Megaphone, Music, Ticket } from "lucide-react";
+import { CalendarMonth, type CalendarMonthEvent } from "@obel-arg/malbec-ui";
+
+const rank = { show: 0, sale: 1, announcement: 2 };
+const kindOf = (ev: CalendarMonthEvent) => ev.attributes?.["data-kind"] as keyof typeof rank;
+
+const events: CalendarMonthEvent[] = [
+  { id: "a1", date: day, title: "Anuncio line-up", color: "orange", icon: <Megaphone />, attributes: { "data-kind": "announcement" } },
+  { id: "s1", date: day, time: "10:00", title: "Preventa Visa", color: "emerald", icon: <Ticket />, attributes: { "data-kind": "sale" } },
+  { id: "s2", date: day, time: "12:00", title: "Venta general", color: "emerald", icon: <Ticket />, attributes: { "data-kind": "sale" } },
+  { id: "m1", date: day, title: "Maná - 21:00", color: "blue", icon: <Music />, attributes: { "data-kind": "show" } },
+];
+
+<CalendarMonth
+  month={month}
+  events={events}
+  compareEvents={(a, b) => rank[kindOf(a)] - rank[kindOf(b)]}
+  popoverClassName="business-calendar-month"
+  onSelectEvent={(ev) => openEvent(ev.id)}
+/>`,
       },
     },
   },

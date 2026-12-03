@@ -151,6 +151,8 @@ export type {
   CalendarMonthEventBlockProps,
   CalendarMonthEvent,
   CalendarMonthEventColor,
+  CalendarMonthEventAttributes,
+  CalendarMonthCompareEvents,
 } from "./CalendarMonth/CalendarMonth";
 export type { CalendarTimeGridEventBlockProps } from "./CalendarTimeGrid/CalendarTimeGridEventBlock";
 export type {
