@@ -152,7 +152,30 @@ export interface CalendarMonthEvent {
    * Rendered as a base line off the right of the chip. See {@link daysBefore}.
    */
   daysAfter?: number;
+  /**
+   * Replaces the leading accent dot of the pill (for a show inside a tour, it
+   * sits next to the rail). Sized to 12px when it is an `<svg>`.
+   */
+  icon?: React.ReactNode;
+  /**
+   * `data-*` attributes for the event's chip, applied wherever it is drawn: the
+   * day cell, the tour stack, the tour header and the "+N" popover. Lets the
+   * consumer style or target an event without depending on its position.
+   */
+  attributes?: CalendarMonthEventAttributes;
 }
+
+export type CalendarMonthEventAttributes = {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
+
+/**
+ * Order of the events inside a day (and of the shows inside a tour, per day).
+ * A comparator, or `false` to keep the order of the `events` array.
+ */
+export type CalendarMonthCompareEvents =
+  | ((a: CalendarMonthEvent, b: CalendarMonthEvent) => number)
+  | false;
 
 function chunkArray<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -269,6 +292,15 @@ function compareCalendarMonthEvents(
   return a.title.localeCompare(b.title);
 }
 
+/** Sorts a copy of `list` (or returns it as is when `compare` is `false`). */
+function sortCalendarMonthEvents(
+  list: CalendarMonthEvent[],
+  compare: CalendarMonthCompareEvents | undefined,
+): CalendarMonthEvent[] {
+  if (compare === false || list.length < 2) return list;
+  return [...list].sort(compare ?? compareCalendarMonthEvents);
+}
+
 function eventInclusiveEnd(ev: CalendarMonthEvent): Date {
   return startOfDay(ev.endDate ?? ev.date);
 }
@@ -335,6 +367,8 @@ type CalendarMonthContextValue = {
   onSelectDay?: (day: Date) => void;
   onSelectEvent?: (event: CalendarMonthEvent) => void;
   onMonthChange?: (month: Date) => void;
+  compareEvents?: CalendarMonthCompareEvents;
+  popoverClassName?: string;
   yearSelectFrom: number;
   yearSelectTo: number;
 };
@@ -378,6 +412,17 @@ export type CalendarMonthProps = React.ComponentProps<"div"> & {
   onMonthChange?: (month: Date) => void;
   /** Inclusive year bounds for the year select. Defaults to visible year −50 … +25 (expanded to include the visible year). */
   yearSelectBounds?: { from: number; to: number };
+  /**
+   * Order of the events inside each day and of the shows inside a tour. Pass a
+   * comparator, or `false` to keep the order of `events`. Defaults to time,
+   * then title.
+   */
+  compareEvents?: CalendarMonthCompareEvents;
+  /**
+   * Class for the "+N" popover content. The popover renders in a portal, so a
+   * class the calendar's styles target has to be passed here to reach it.
+   */
+  popoverClassName?: string;
 };
 
 function buildWeeks(month: Date, weekStartsOn: 0 | 1): Date[][] {
@@ -546,6 +591,8 @@ const CalendarMonthRoot = React.forwardRef<HTMLDivElement, CalendarMonthProps>(
       onSelectEvent,
       onMonthChange,
       yearSelectBounds,
+      compareEvents,
+      popoverClassName,
       children,
       ...rest
     },
@@ -641,8 +688,8 @@ const CalendarMonthRoot = React.forwardRef<HTMLDivElement, CalendarMonthProps>(
             }
 
             let maxCol = 0;
-            for (const [, list] of childrenByCol) {
-              list.sort(compareCalendarMonthEvents);
+            for (const [col, list] of childrenByCol) {
+              childrenByCol.set(col, sortCalendarMonthEvents(list, compareEvents));
               maxCol = Math.max(maxCol, list.length);
             }
             const childRows = Math.min(maxCol, MONTH_GROUP_CHILD_ROW_CAP);
@@ -690,7 +737,7 @@ const CalendarMonthRoot = React.forwardRef<HTMLDivElement, CalendarMonthProps>(
 
         return { groups, totalRows };
       });
-    }, [spanEvents, childrenByTourId, weeks]);
+    }, [spanEvents, childrenByTourId, weeks, compareEvents]);
 
     const weekIndexByDayKey = React.useMemo(() => {
       const m = new Map<string, number>();
@@ -713,6 +760,8 @@ const CalendarMonthRoot = React.forwardRef<HTMLDivElement, CalendarMonthProps>(
         onSelectDay,
         onSelectEvent,
         onMonthChange,
+        compareEvents,
+        popoverClassName,
         yearSelectFrom,
         yearSelectTo,
       }),
@@ -728,6 +777,8 @@ const CalendarMonthRoot = React.forwardRef<HTMLDivElement, CalendarMonthProps>(
         onSelectDay,
         onSelectEvent,
         onMonthChange,
+        compareEvents,
+        popoverClassName,
         yearSelectFrom,
         yearSelectTo,
       ],
@@ -847,7 +898,8 @@ export type CalendarMonthWeekProps = React.ComponentProps<"div"> & {
  */
 function CalendarMonthGroupBlock({ group }: { group: CalendarWeekTourGroup }) {
   const labels = useMalbecLabels();
-  const { onSelectEvent } = useCalendarMonthContext("CalendarMonth.Week");
+  const { onSelectEvent, popoverClassName } =
+    useCalendarMonthContext("CalendarMonth.Week");
   const ev = group.event;
   const tourUnconfirmed = ev.confirmed === false;
 
@@ -915,6 +967,7 @@ function CalendarMonthGroupBlock({ group }: { group: CalendarWeekTourGroup }) {
         />
       ) : null}
       <CalendarMonthSpanBlock
+        {...ev.attributes}
         color={ev.color}
         title={ev.title}
         continuesLeft={group.continuesLeft}
@@ -1026,6 +1079,8 @@ function CalendarMonthGroupBlock({ group }: { group: CalendarWeekTourGroup }) {
             {list.slice(0, visibleCount).map((kid, i) => (
               <CalendarMonthEventBlock
                 key={kid.id ?? `child-${col}-${i}-${kid.time}-${kid.title}`}
+                {...kid.attributes}
+                icon={kid.icon}
                 color={ev.color}
                 time={kid.time}
                 title={kid.title}
@@ -1078,7 +1133,10 @@ function CalendarMonthGroupBlock({ group }: { group: CalendarWeekTourGroup }) {
                     align="start"
                     side="bottom"
                     sideOffset={6}
-                    className="ui:flex ui:min-w-55 ui:max-w-[min(320px,var(--radix-popover-content-available-width))] ui:flex-col ui:gap-1 ui:p-2"
+                    className={cn(
+                      "ui:flex ui:min-w-55 ui:max-w-[min(320px,var(--radix-popover-content-available-width))] ui:flex-col ui:gap-1 ui:p-2",
+                      popoverClassName,
+                    )}
                   >
                     {overflowList.map((kid, i) => (
                       <CalendarMonthEventBlock
@@ -1086,6 +1144,8 @@ function CalendarMonthGroupBlock({ group }: { group: CalendarWeekTourGroup }) {
                           kid.id ??
                           `child-of-${col}-${i}-${kid.time}-${kid.title}`
                         }
+                        {...kid.attributes}
+                        icon={kid.icon}
                         color={ev.color}
                         time={kid.time}
                         title={kid.title}
@@ -1197,6 +1257,8 @@ const CalendarMonthDay = React.forwardRef<
     weekIndexByDayKey,
     onSelectDay,
     onSelectEvent,
+    compareEvents,
+    popoverClassName,
     locale,
   } = useCalendarMonthContext("CalendarMonth.Day");
   const day = startOfDay(
@@ -1207,10 +1269,7 @@ const CalendarMonthDay = React.forwardRef<
     today !== null && isSameDay(startOfDay(day), startOfDay(today));
   const k = dayKey(day);
   const dayEvents = eventsByDayKey.get(k) ?? EMPTY_DAY_EVENTS;
-  const sortedDayEvents =
-    dayEvents.length === 0
-      ? dayEvents
-      : [...dayEvents].sort(compareCalendarMonthEvents);
+  const sortedDayEvents = sortCalendarMonthEvents(dayEvents, compareEvents);
   const weekIndex = weekIndexByDayKey.get(k);
   /**
    * Vertical space the tour-group stack reserves at the top of THIS cell, so
@@ -1304,6 +1363,8 @@ const CalendarMonthDay = React.forwardRef<
           {visibleDayEvents.map((ev) => (
             <CalendarMonthEventBlock
               key={ev.id ?? `${k}-${ev.time}-${ev.title}`}
+              {...ev.attributes}
+              icon={ev.icon}
               color={ev.color}
               time={ev.time}
               title={ev.title}
@@ -1338,11 +1399,16 @@ const CalendarMonthDay = React.forwardRef<
                 align="start"
                 side="bottom"
                 sideOffset={6}
-                className="ui:flex ui:min-w-55 ui:max-w-[min(320px,var(--radix-popover-content-available-width))] ui:flex-col ui:gap-1 ui:p-2"
+                className={cn(
+                  "ui:flex ui:min-w-55 ui:max-w-[min(320px,var(--radix-popover-content-available-width))] ui:flex-col ui:gap-1 ui:p-2",
+                  popoverClassName,
+                )}
               >
                 {overflowDayEvents.map((ev, i) => (
                   <CalendarMonthEventBlock
                     key={ev.id ?? `${k}-overflow-${i}-${ev.time}-${ev.title}`}
+                    {...ev.attributes}
+                    icon={ev.icon}
                     color={ev.color}
                     time={ev.time}
                     title={ev.title}
@@ -1384,6 +1450,8 @@ export type CalendarMonthEventBlockProps = Omit<
   railColor?: string;
   /** Tentative state: no fill, dashed accent outline. */
   unconfirmed?: boolean;
+  /** Replaces the accent dot (next to the rail when `railColor` is set). */
+  icon?: React.ReactNode;
 };
 
 export type CalendarMonthSpanBlockProps = Omit<
@@ -1407,7 +1475,17 @@ const CalendarMonthEventBlock = React.forwardRef<
   HTMLDivElement,
   CalendarMonthEventBlockProps
 >(function CalendarMonthEventBlock(
-  { color, time, title, className, railColor, unconfirmed, style, ...rest },
+  {
+    color,
+    time,
+    title,
+    className,
+    railColor,
+    unconfirmed,
+    icon,
+    style,
+    ...rest
+  },
   ref,
 ) {
   return (
@@ -1447,7 +1525,16 @@ const CalendarMonthEventBlock = React.forwardRef<
             opacity: unconfirmed ? 0.55 : 1,
           }}
         />
-      ) : (
+      ) : null}
+      {icon != null ? (
+        <span
+          aria-hidden
+          data-slot="calendar-month-event-icon"
+          className="ui:inline-flex ui:shrink-0 ui:items-center ui:[&>svg]:size-3"
+        >
+          {icon}
+        </span>
+      ) : railColor ? null : (
         <span
           aria-hidden
           className="ui:inline-block ui:h-1.5 ui:min-h-1.5 ui:min-w-1.5 ui:w-1.5 ui:shrink-0 ui:rounded-full"
