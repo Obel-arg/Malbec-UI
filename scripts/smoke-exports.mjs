@@ -34,6 +34,7 @@ const EXPECTED = {
     "platform",
   ],
   "/form": ["Form", "useForm", "withForm", "withFieldGroup"],
+  "/markdown": ["Markdown"],
   "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking", "platform"],
 };
 

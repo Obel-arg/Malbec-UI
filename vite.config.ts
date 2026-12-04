@@ -48,6 +48,7 @@ export default defineConfig({
         'theme/index': resolve(root, 'lib/theme/index.ts'),
         'theme/presets': resolve(root, 'lib/theme/presets.ts'),
         form: resolve(root, 'lib/form.ts'),
+        markdown: resolve(root, 'lib/markdown.ts'),
       },
       name: 'malbec-ui',
       formats: ['es', 'cjs'],
