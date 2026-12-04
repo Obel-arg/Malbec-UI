@@ -2,6 +2,16 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.2.0 — 2026-12-04
+
+New `platform` theme preset for the Malbec Platform staff console, themes can now set the text colour drawn on `primary`, and four components come up from the apps: `Markdown`, `StatusIndicator`, `StatusHistory` and `FactList`. Nothing changes in the other apps' screens: everything is opt-in.
+
+- **`platform` preset** (`@obel-arg/malbec-ui/theme`, `themes.platform`). Same colour as Customer Strategy, chosen with Isa in the UI-13 workshop: `primary` is `#09090B` in light and inverts to `#FAFAFA` in dark, with the light grey family and neutral dark surfaces. Use it with `<MalbecThemeProvider theme={platform}>`.
+- **`primary-foreground` in `ThemeConfig`.** Optional token for the text on `primary` (primary button, default badge, `Dialog.Action`, calendar range, avatar group count, toasts). Without it, the text stays `#fafafa` in both modes as before. `platform` sets it to `#09090B` in dark so the text stays readable on the white button.
+- `TOKEN_NAMES` and `TOKEN_TO_CSS_VAR` include `primary-foreground`. If your code loops over `TOKEN_NAMES` to read every value of a preset, expect `undefined` for the presets that don't set it.
+- **`Markdown`** in a new subpath, `@obel-arg/malbec-ui/markdown`. Live's project-docs renderer, with the suite's type and tokens and no `prose`. `size="sm"` is the message variant from Platform's support desk (13px, headings at body size), and `softBreaks` keeps single line breaks as in a chat. Safe by default: raw HTML shows as text, `javascript:` links are dropped, links open in a new tab, and an embedded image is offered as a link instead of loading it. `react-markdown` (^10.1.0) and `remark-gfm` (^4.0.1) are optional peers: install them only in the app that imports this subpath. **What Live, Artist and Platform can delete:** `markdown-content.tsx`, `markdown-renderer.tsx` and `message-body.tsx` (with `remark-soft-breaks`).
+- **`StatusIndicator`, `StatusHistory` and `FactList`**, from the Platform console. The state of a service (icon plus text, never colour alone), its history as a strip of cells, one per period, and label/value pairs. The app decides the state of each period. Colours come from the new `--color-malbec-status-*` tokens: the green, amber and red the Platform console already used, at 55% of their saturation; the texts ("Operativo", "Degradado", "Caído", "Sin datos") are new labels (`statusOk`, `statusWarn`, `statusDown`, `statusUnknown`). New type: `ServiceState`.
+
 ## v2.1.1 — 2026-12-03
 
 `CalendarMonth` lets the app decide the order of the events and how each one looks. Nothing changes on screen unless you use the new props.
