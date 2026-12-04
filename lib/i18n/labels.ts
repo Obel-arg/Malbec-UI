@@ -87,6 +87,11 @@ export interface MalbecLabels {
   reasonRequired: string;
   /** ConfirmDialog `reasonMinLength`: how many characters the reason still needs. */
   reasonTooShort: (missing: number) => string;
+  /** StatusIndicator text per state. The colour never travels alone. */
+  statusOk: string;
+  statusWarn: string;
+  statusDown: string;
+  statusUnknown: string;
 }
 
 const unreadSuffix = (count: number) => (count > 0 ? ` (${count > 99 ? "99+" : count})` : "");
@@ -151,6 +156,10 @@ export const labelsEn: MalbecLabels = {
   reason: "Reason",
   reasonRequired: "Write the reason to continue.",
   reasonTooShort: (n) => `${n} more ${n === 1 ? "character" : "characters"} needed.`,
+  statusOk: "Operational",
+  statusWarn: "Degraded",
+  statusDown: "Down",
+  statusUnknown: "No data",
 };
 
 export const labelsEs: MalbecLabels = {
@@ -211,6 +220,10 @@ export const labelsEs: MalbecLabels = {
   reason: "Motivo",
   reasonRequired: "Escribí el motivo para continuar.",
   reasonTooShort: (n) => `${n === 1 ? "Falta 1 carácter" : `Faltan ${n} caracteres`}.`,
+  statusOk: "Operativo",
+  statusWarn: "Degradado",
+  statusDown: "Caído",
+  statusUnknown: "Sin datos",
 };
 
 export const LABELS_BY_LOCALE: Record<MalbecLocale, MalbecLabels> = {

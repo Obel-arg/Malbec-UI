@@ -78,6 +78,15 @@ export * from "./charts/chart-style";
 export { Donut, foldDonutData } from "./charts/Donut";
 export type { DonutDatum, DonutProps } from "./charts/Donut";
 export { PctBlocks, pctBlocksFilled } from "./charts/PctBlocks";
+
+// Service status (from Malbec Platform)
+export { StatusIndicator } from "./Status/StatusIndicator";
+export type { StatusIndicatorProps } from "./Status/StatusIndicator";
+export { StatusHistory } from "./Status/StatusHistory";
+export type { StatusHistoryPoint, StatusHistoryProps } from "./Status/StatusHistory";
+export { FactList } from "./Status/FactList";
+export type { Fact, FactListProps } from "./Status/FactList";
+export type { ServiceState } from "./Status/status-variants";
 export type { PctBlocksProps } from "./charts/PctBlocks";
 
 // Round B: shell
