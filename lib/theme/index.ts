@@ -10,6 +10,7 @@ export {
   booking,
   live,
   malbecRecords,
+  platform,
   publishing,
 } from "./presets";
 export { MalbecThemeContext } from "./MalbecThemeContext";

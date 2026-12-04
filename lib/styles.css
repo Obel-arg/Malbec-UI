@@ -77,6 +77,20 @@
    * brand identity. The badge red at 50% saturation, so it doesn't read as an error.
    */
   --color-malbec-unread: #ac3d39;
+  /*
+   * Service status (StatusIndicator, StatusHistory): ok / degraded / down / no data. The green,
+   * amber and red of the Platform console at 55% of their saturation (chosen 04/12/2026). `-fill`
+   * is the cell of the history strip, a little lighter; the text tone is the same hue darkened to pass AA on
+   * background-100. The colour always goes with an icon and a label.
+   */
+  --color-malbec-status-ok: #2b782b;
+  --color-malbec-status-warn: #7d6127;
+  --color-malbec-status-down: #964b4b;
+  --color-malbec-status-unknown: #8c8c94;
+  --color-malbec-status-ok-fill: #3ba53b;
+  --color-malbec-status-warn-fill: #d1b16b;
+  --color-malbec-status-down-fill: #bb7777;
+  --color-malbec-status-unknown-fill: var(--color-background-300);
 
   /**
    * Tooltip cursor band (Recharts uses opaque `#ccc` in getCursorRectangle — override below).
@@ -110,6 +124,10 @@
   --color-text-default: #ede8e2;
   --color-text-default-muted: rgba(237, 232, 226, 0.6);
   --color-sidebar-border: #3a3238;
+  /* Status text on dark surfaces: the same hues, light enough to read. */
+  --color-malbec-status-ok: #8ed78e;
+  --color-malbec-status-warn: #dbc18a;
+  --color-malbec-status-down: #cc9999;
 
   --malbec-chart-tooltip-cursor-fill-opacity: 0.11;
 
@@ -623,6 +641,14 @@
   --color-pending-tile: var(--color-pending-tile);
   --color-pending-ink: var(--color-pending-ink);
   --color-malbec-unread: var(--color-malbec-unread);
+  --color-malbec-status-ok: var(--color-malbec-status-ok);
+  --color-malbec-status-warn: var(--color-malbec-status-warn);
+  --color-malbec-status-down: var(--color-malbec-status-down);
+  --color-malbec-status-unknown: var(--color-malbec-status-unknown);
+  --color-malbec-status-ok-fill: var(--color-malbec-status-ok-fill);
+  --color-malbec-status-warn-fill: var(--color-malbec-status-warn-fill);
+  --color-malbec-status-down-fill: var(--color-malbec-status-down-fill);
+  --color-malbec-status-unknown-fill: var(--color-malbec-status-unknown-fill);
 
   --leading-tight: calc(20 / 16 * 1rem);
 

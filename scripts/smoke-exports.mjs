@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const PKG = "@obel-arg/malbec-ui";
 
 const EXPECTED = {
-  "": ["Button", "DataTable", "MalbecThemeProvider", "useTheme", "themes", "MalbecLabelsProvider", "useMalbecLabels", "Sidebar", "useSidebar", "SIDEBAR_WIDTH", "SIDEBAR_WIDTH_COLLAPSED"],
+  "": ["Button", "DataTable", "MalbecThemeProvider", "useTheme", "themes", "MalbecLabelsProvider", "useMalbecLabels", "Sidebar", "useSidebar", "SIDEBAR_WIDTH", "SIDEBAR_WIDTH_COLLAPSED", "StatusIndicator", "StatusHistory", "FactList"],
   "/icons": ["Settings2", "ChevronDown"],
   "/theme": [
     "MalbecThemeProvider",
@@ -31,9 +31,11 @@ const EXPECTED = {
     "artist",
     "publishing",
     "booking",
+    "platform",
   ],
   "/form": ["Form", "useForm", "withForm", "withFieldGroup"],
-  "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking"],
+  "/markdown": ["Markdown"],
+  "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking", "platform"],
 };
 
 const failures = [];

@@ -4,6 +4,8 @@ export const TOKEN_NAMES = [
   "background-300",
   "foreground",
   "primary",
+  /** Text drawn on `primary` (buttons, badges, calendar range). Defaults to #fafafa in both modes. */
+  "primary-foreground",
   "accent",
 ] as const;
 
@@ -26,5 +28,6 @@ export const TOKEN_TO_CSS_VAR: Record<TokenName, string> = {
   "background-300": "--color-background-300",
   foreground: "--color-foreground",
   primary: "--color-primary",
+  "primary-foreground": "--color-primary-foreground",
   accent: "--color-accent",
 };
