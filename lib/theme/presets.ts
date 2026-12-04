@@ -99,3 +99,28 @@ export const live: ThemeConfig = {
     "background-300": "#141A38",
   },
 };
+
+/**
+ * Malbec Platform, the staff console. Same colour as Customer Strategy: black in light, inverted to
+ * white in dark, which is why the dark scheme also sets the text drawn on primary.
+ */
+export const platform: ThemeConfig = {
+  name: "Platform",
+  light: {
+    accent: "#C9C9CD",
+    primary: "#09090B",
+    foreground: "#1A1A1F",
+    "background-100": "#F8F8F8",
+    "background-200": "#F1F0EE",
+    "background-300": "#E4E2DF",
+  },
+  dark: {
+    accent: "#D4D4D8",
+    primary: "#FAFAFA",
+    "primary-foreground": "#09090B",
+    foreground: "#E4E2DF",
+    "background-100": "#0C0C0D",
+    "background-200": "#18181B",
+    "background-300": "#232326",
+  },
+};

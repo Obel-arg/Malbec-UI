@@ -9,6 +9,7 @@ import {
   live,
   malbecRecords,
   artist,
+  platform,
   publishing,
 } from "../lib/theme/presets";
 import type { ThemeConfig, ThemeMode } from "../lib/theme/tokens";
@@ -20,6 +21,7 @@ const presetMap: Record<string, ThemeConfig> = {
   artist,
   booking,
   live,
+  platform,
 };
 
 const preview: Preview = {
@@ -37,6 +39,7 @@ const preview: Preview = {
           { value: "artist", title: "Artist" },
           { value: "booking", title: "Booking" },
           { value: "live", title: "Live" },
+          { value: "platform", title: "Platform" },
         ],
       },
     },

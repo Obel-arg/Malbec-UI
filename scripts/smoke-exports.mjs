@@ -31,9 +31,10 @@ const EXPECTED = {
     "artist",
     "publishing",
     "booking",
+    "platform",
   ],
   "/form": ["Form", "useForm", "withForm", "withFieldGroup"],
-  "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking"],
+  "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking", "platform"],
 };
 
 const failures = [];
