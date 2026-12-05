@@ -74,7 +74,18 @@ export { Skeleton } from "./Skeleton/Skeleton";
 
 // Round B: charts
 // Chart primitives of malbec-ux-ui (charts.md): inks, scales, dot-field card, sheen, grid, crosshair.
-export * from "./charts/chart-style";
+// Plain values come from `chart-tokens` (no "use client"), so a Server Component importing them
+// from the barrel gets values, not client references. React parts come from `chart-style`.
+export * from "./charts/chart-tokens";
+export {
+  ChartCard,
+  ChartMarkDefs,
+  CrosshairCursor,
+  DottedGridLine,
+  makeDottedAxisTick,
+  makeStackedBarShape,
+} from "./charts/chart-style";
+export type { ChartCardProps } from "./charts/chart-style";
 export { Donut, foldDonutData } from "./charts/Donut";
 export type { DonutDatum, DonutProps } from "./charts/Donut";
 export { PctBlocks, pctBlocksFilled } from "./charts/PctBlocks";

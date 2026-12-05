@@ -37,6 +37,11 @@
       "import": "./dist/markdown.js",
       "require": "./dist/markdown.cjs"
     },
+    "./charts": {
+      "types": "./dist/lib/charts.d.ts",
+      "import": "./dist/charts.js",
+      "require": "./dist/charts.cjs"
+    },
     "./theme/presets": {
       "types": "./dist/lib/theme/presets.d.ts",
       "import": "./dist/theme/presets.js",

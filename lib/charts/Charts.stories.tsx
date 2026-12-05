@@ -12,6 +12,7 @@ import {
   makeStackedBarShape,
   seriesPaint,
 } from "./chart-style";
+import { CHART_LABEL_INK, PCT_BLOCK_EMPTY, SINGLE_MARK_STYLE } from "../charts";
 import { Donut } from "./Donut";
 import { PctBlocks } from "./PctBlocks";
 
@@ -213,5 +214,54 @@ export const PercentBlocks: Story = {
         <span className="ui:tabular-nums">350% (over="good")</span>
       </div>
     </div>
+  ),
+};
+
+const usage = [
+  { label: "Shows", value: 82 },
+  { label: "Costos", value: 47 },
+  { label: "Reportes", value: 12 },
+];
+
+/**
+ * Plain chart values from `@obel-arg/malbec-ui/charts`: no React and no `"use client"`, so a Server
+ * Component can paint marks with them (a bar inside a table row) without a client boundary.
+ */
+export const ServerSafeValues: Story = {
+  name: "Server-safe values (malbec-ui/charts)",
+  parameters: {
+    docs: {
+      source: {
+        code: `// app/usage/page.tsx (a Server Component)
+import { CHART_LABEL_INK, PCT_BLOCK_EMPTY, SINGLE_MARK_STYLE } from "@obel-arg/malbec-ui/charts";
+
+<ul>
+  {usage.map((row) => (
+    <li key={row.label} className="flex items-center gap-3">
+      <span className="w-20">{row.label}</span>
+      <span className="h-2 w-40 rounded-[3px]" style={{ background: PCT_BLOCK_EMPTY }}>
+        <span className="block h-full rounded-[3px]" style={{ ...SINGLE_MARK_STYLE, width: \`\${row.value}%\` }} />
+      </span>
+      <span style={{ color: CHART_LABEL_INK }}>{row.value}%</span>
+    </li>
+  ))}
+</ul>`,
+      },
+    },
+  },
+  render: () => (
+    <ul className="ui:space-y-2 ui:text-[12px] ui:text-malbec-icon">
+      {usage.map((row) => (
+        <li key={row.label} className="ui:flex ui:items-center ui:gap-3">
+          <span className="ui:w-20">{row.label}</span>
+          <span className="ui:h-2 ui:w-40 ui:rounded-[3px]" style={{ background: PCT_BLOCK_EMPTY }}>
+            <span className="ui:block ui:h-full ui:rounded-[3px]" style={{ ...SINGLE_MARK_STYLE, width: `${row.value}%` }} />
+          </span>
+          <span className="ui:tabular-nums" style={{ color: CHART_LABEL_INK }}>
+            {row.value}%
+          </span>
+        </li>
+      ))}
+    </ul>
   ),
 };
