@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { Tabs, type TabsProps } from "./Tabs";
+import { tabsListVariants, tabsTriggerVariants } from "./tabs-variants";
 
 /**
  * Layered tab panels with a segmented control. Compose with `Tabs.List`, `Tabs.Trigger`,
@@ -213,5 +214,55 @@ export const Opacity: Story = {
       <Tabs.Content value="gastos">Gastos del show</Tabs.Content>
       <Tabs.Content value="ingresos">Ingresos del show</Tabs.Content>
     </Tabs>
+  ),
+};
+
+const NAV_LINKS = [
+  { href: "#datos", label: "Datos" },
+  { href: "#clientes", label: "Clientes" },
+  { href: "#usuarios", label: "Usuarios" },
+];
+
+/**
+ * Sub-route navigation that looks like tabs: plain links, no `Tabs` root and no panels (the content
+ * is the page of each sub-route). `link: true` paints the tab with `aria-current="page"` active.
+ * Works from a Server Component: the helpers are plain class functions.
+ */
+export const NavLinks: Story = {
+  name: "Nav links styled as tabs",
+  parameters: {
+    docs: {
+      source: {
+        code: `import Link from "next/link";
+import { tabsListVariants, tabsTriggerVariants } from "@obel-arg/malbec-ui";
+
+<nav className={tabsListVariants({ variant: "opacity" })}>
+  {links.map((link) => (
+    <Link
+      key={link.href}
+      href={link.href}
+      aria-current={link.href === pathname ? "page" : undefined}
+      className={tabsTriggerVariants({ variant: "opacity", link: true })}
+    >
+      {link.label}
+    </Link>
+  ))}
+</nav>`,
+      },
+    },
+  },
+  render: () => (
+    <nav className={tabsListVariants({ variant: "opacity" })}>
+      {NAV_LINKS.map((link, index) => (
+        <a
+          key={link.href}
+          href={link.href}
+          aria-current={index === 0 ? "page" : undefined}
+          className={tabsTriggerVariants({ variant: "opacity", link: true })}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
   ),
 };

@@ -66,6 +66,8 @@ export { Switch } from "./Switch/Switch";
 export { Toggle } from "./Toggle/Toggle";
 export { ToggleGroup } from "./ToggleGroup/ToggleGroup";
 export { Tabs } from "./Tabs/Tabs";
+// Tab look for nav links without a Tabs root (plain cva, usable from a Server Component).
+export { tabsListVariants, tabsTriggerVariants } from "./Tabs/tabs-variants";
 export { Textarea } from "./Textarea/Textarea";
 export { Tooltip } from "./Tooltip/Tooltip";
 export { Card } from "./Card/Card";

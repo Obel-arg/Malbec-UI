@@ -70,7 +70,25 @@ export const tabsTriggerVariants = cva(
         underline: opacityTriggerClass,
         opacity: opacityTriggerClass,
       },
+      /**
+       * For a nav link styled as a tab (no Tabs root): `link: true` adds the active look on
+       * `aria-current="page"`, the attribute a nav link already carries. Tabs.Trigger never sets
+       * it, so its classes are unchanged. (`data-state="active"` on the link also works.)
+       */
+      link: {
+        true: "",
+        false: "",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "segmented",
+        link: true,
+        className:
+          "ui:aria-[current=page]:bg-background-100 ui:aria-[current=page]:shadow-[0_1px_3px_0_rgba(0,0,0,0.05)]",
+      },
+      { variant: ["underline", "opacity"], link: true, className: "ui:aria-[current=page]:opacity-100" },
+    ],
     defaultVariants: {
       variant: "segmented",
     },
