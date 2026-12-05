@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
+import { Button } from "../Button/Button";
 import { Combobox, type ComboboxProps } from "./Combobox";
 
 const frameworks = [
@@ -450,6 +451,77 @@ const [value, setValue] = useState(null);
     <Combobox.List>{(item) => <Combobox.Item value={item} />}</Combobox.List>
   </Combobox.Content>
 </Combobox>`,
+      },
+    },
+  },
+};
+
+type ClientOption = { id: string; name: string };
+
+const CLIENTS: ClientOption[] = [
+  { id: "c-7f3a", name: "Fénix Entertainment" },
+  { id: "c-91bd", name: "DF Entertainment" },
+  { id: "c-2e08", name: "Move Concerts" },
+];
+
+function ClientPicker() {
+  const [client, setClient] = useState<ClientOption | null>(null);
+  return (
+    <div className="ui:flex ui:items-center ui:gap-2">
+      <Combobox
+        items={CLIENTS}
+        itemToStringValue={(c) => (c as ClientOption).id}
+        itemToStringLabel={(c) => (c as ClientOption).name}
+        filterBy="label"
+        value={client}
+        onValueChange={(next) => setClient(next as ClientOption | null)}
+        className="ui:w-[280px]"
+      >
+        <Combobox.Input placeholder="Buscar cliente" />
+        <Combobox.Content>
+          <Combobox.List>
+            {(c) => <Combobox.Item value={c}>{(c as ClientOption).name}</Combobox.Item>}
+          </Combobox.List>
+          <Combobox.Empty>Sin resultados</Combobox.Empty>
+        </Combobox.Content>
+      </Combobox>
+      <Button variant="outline" onClick={() => setClient(null)} disabled={!client}>
+        Limpiar
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Items keyed by an id and shown by name: `filterBy="label"` searches what the user sees, and
+ * setting the controlled `value` to `null` from outside also empties the field.
+ */
+export const FilterByLabelAndClear: Story = {
+  args: { items: CLIENTS },
+  render: () => <ClientPicker />,
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Button, Combobox } from "@obel-arg/malbec-ui";
+
+const [client, setClient] = useState<Client | null>(null);
+
+<Combobox
+  items={clients}
+  itemToStringValue={(c) => c.id}
+  itemToStringLabel={(c) => c.name}
+  filterBy="label" // "fénix" finds Fénix Entertainment, not only "c-7f3a"
+  value={client}
+  onValueChange={setClient}
+>
+  <Combobox.Input placeholder="Buscar cliente" />
+  <Combobox.Content>
+    <Combobox.List>{(c) => <Combobox.Item value={c}>{c.name}</Combobox.Item>}</Combobox.List>
+    <Combobox.Empty>Sin resultados</Combobox.Empty>
+  </Combobox.Content>
+</Combobox>
+{/* value={null} empties the field too: no remount with a key */}
+<Button variant="outline" onClick={() => setClient(null)}>Limpiar</Button>`,
       },
     },
   },

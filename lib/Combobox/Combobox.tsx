@@ -83,6 +83,9 @@ function defaultItemToStringLabel(item: unknown): string {
   return defaultItemToStringValue(item);
 }
 
+/** `emittedValue` when the component hasn't emitted a value since the last commit. */
+const NOTHING_EMITTED: unique symbol = Symbol("nothing emitted");
+
 function isNodeInsideRoot(
   root: HTMLElement | null,
   node: EventTarget | null | undefined,
@@ -118,6 +121,11 @@ export type ComboboxProps = {
   itemToStringLabel?: (item: unknown) => string;
   isItemEqualToValue?: (a: unknown, b: unknown) => boolean;
   multiple?: boolean;
+  /**
+   * Controlled value. In single mode, setting it to `null` from outside (e.g. a "clear" button
+   * next to the field) also empties the typed text; `onInputValueChange` isn't called for it, since
+   * the clear came from you.
+   */
   value?: unknown | unknown[] | null;
   defaultValue?: unknown | unknown[] | null;
   onValueChange?: (value: unknown | unknown[] | null) => void;
@@ -137,6 +145,12 @@ export type ComboboxProps = {
    * the server already filters (remote search): every item in `items` is shown.
    */
   filter?: ComboboxFilter | null;
+  /**
+   * What the default filter compares the typed query with: `value` (the default) uses
+   * `itemToStringValue`; `label` uses `itemToStringLabel`, the text the user sees. Use `label` when
+   * `itemToStringValue` returns an id. `keywords` match either way. Ignored when `filter` is set.
+   */
+  filterBy?: "value" | "label";
   /** Fires with the typed query; use it to fetch remote results (debounce on your side). */
   onInputValueChange?: (inputValue: string) => void;
   /**
@@ -193,6 +207,7 @@ const ComboboxRoot = React.forwardRef<HTMLDivElement, ComboboxProps>(
       autoHighlight = false,
       mode = "inline",
       filter: filterProp,
+      filterBy = "value",
       onInputValueChange,
       loading = false,
       onCreate,
@@ -248,8 +263,12 @@ const ComboboxRoot = React.forwardRef<HTMLDivElement, ComboboxProps>(
       unknown | unknown[] | null
     >(valueProp, defaultValue, onValueChange);
 
+    // The last value this component emitted, to tell a `null` that comes from the parent (a clear
+    // from outside) from one that answers our own change (typing over a selection empties it).
+    const [emittedValue, setEmittedValue] = React.useState<unknown>(NOTHING_EMITTED);
     const setValue = React.useCallback(
       (next: unknown | unknown[] | null) => {
+        setEmittedValue(() => next);
         setValueInternal(next);
       },
       [setValueInternal],
@@ -264,12 +283,24 @@ const ComboboxRoot = React.forwardRef<HTMLDivElement, ComboboxProps>(
       [onInputValueChange],
     );
 
+    // Controlled single mode: when the parent clears the value, the text of the old selection goes
+    // too. Adjusted during render (not in an effect) so the stale text never paints.
+    const [previousValueProp, setPreviousValueProp] = React.useState(valueProp);
+    if (!Object.is(valueProp, previousValueProp)) {
+      setPreviousValueProp(valueProp);
+      setEmittedValue(NOTHING_EMITTED);
+      if (!multiple && valueProp === null && previousValueProp != null && emittedValue !== null) {
+        setInputValueState("");
+      }
+    }
+
     const matches = React.useMemo<ComboboxFilter | null>(() => {
       if (filterProp !== undefined) return filterProp;
+      const toText = filterBy === "label" ? itemToStringLabel : itemToStringValue;
       return (item, q) =>
-        itemToStringValue(item).toLowerCase().includes(q) ||
+        toText(item).toLowerCase().includes(q) ||
         itemKeywords(item).some((k) => k.toLowerCase().includes(q));
-    }, [filterProp, itemToStringValue]);
+    }, [filterProp, filterBy, itemToStringLabel, itemToStringValue]);
     const [highlightedIndex, setHighlightedIndex] = React.useState(-1);
     const [anchorMode, setAnchorMode] =
       React.useState<ComboboxAnchorMode>("none");
