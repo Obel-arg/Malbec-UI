@@ -126,6 +126,7 @@ export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog";
 
 export type { MalbecThemeProviderProps } from "./theme";
 export type {
+  AlertLayout,
   AlertProps,
   AlertIconProps,
   AlertTitleProps,

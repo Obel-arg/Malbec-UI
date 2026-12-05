@@ -84,9 +84,15 @@ export const alertDescriptionVariants = cva(
         default: "ui:text-text-default-muted",
         destructive: "ui:text-destructive",
       },
+      /** `inline`: no title, so the description takes the first row, next to the icon. */
+      layout: {
+        stacked: "",
+        inline: "ui:row-start-1",
+      },
     },
     defaultVariants: {
       variant: "default",
+      layout: "stacked",
     },
   },
 );
@@ -94,6 +100,9 @@ export const alertDescriptionVariants = cva(
 export const alertActionVariants = cva(
   "ui:absolute ui:inset-y-0 ui:right-5 ui:flex ui:items-center",
 );
+
+/** `stacked` (default): title on top, description below. `inline`: one row, description only. */
+export type AlertLayout = "stacked" | "inline";
 
 export type AlertVariant = NonNullable<
   VariantProps<typeof alertRootVariants>["variant"]
