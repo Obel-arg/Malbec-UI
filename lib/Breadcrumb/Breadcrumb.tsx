@@ -111,16 +111,24 @@ const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
 );
 BreadcrumbLink.displayName = "BreadcrumbLink";
 
-export type BreadcrumbPageProps = React.ComponentPropsWithoutRef<"span">;
+export type BreadcrumbPageProps = React.ComponentPropsWithoutRef<"span"> & {
+  /**
+   * Render the current page as its child, e.g. the page's `<h1>`. The child keeps its own role
+   * (a heading stays a heading) and gets `aria-current="page"` and the current-page styles.
+   */
+  asChild?: boolean;
+};
 
 const BreadcrumbPage = React.forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
-  function BreadcrumbPage({ className, ...props }, ref) {
+  function BreadcrumbPage({ asChild, className, ...props }, ref) {
+    const Comp = asChild ? Slot : "span";
     return (
-      <span
+      <Comp
         ref={ref}
         data-slot="breadcrumb-page"
-        role="link"
-        aria-disabled="true"
+        // The span stands in for the disabled link to the current page; a child (a heading)
+        // keeps its own role, so it doesn't get the link role.
+        {...(asChild ? {} : { role: "link", "aria-disabled": "true" as const })}
         aria-current="page"
         className={cn(breadcrumbPageVariants(), className)}
         {...props}
