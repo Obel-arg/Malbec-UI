@@ -2,6 +2,37 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.3.0 — 2026-12-05
+
+Gaps that came up while migrating the Platform console to malbec-ui (UI-14). Everything is additive or opt-in: an app that upgrades without touching anything looks the same. Two small behaviour changes are called out below (reduced motion in `Skeleton` and clearing a controlled `Combobox`).
+
+### Server Components
+- **New subpath `@obel-arg/malbec-ui/charts`** with the plain chart values (inks, scales, grid, axis, label and tick values, `DOTTED_CARD_CLASS`/`STYLE`, path helpers). It has no `"use client"`, so a Server Component gets real values. The barrel and `chart-style` re-export the same values, so existing imports keep working. New export: `SERIES_SINGLE_ALPHA`. **What Platform can delete:** the mirror `components/usage/usage-marks.ts` and its test.
+- **Compound parts exported by name** for Server Components, which can't read `X.Part` from a client module: `AlertIcon`, `AlertTitle`, `AlertDescription`, `AlertAction`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableSortableHead`, `TableCell`, `TableCaption`, `DataCardFrame`, `DataCardBlock`, `DataCardTitle`. Each one is the same component as the compound member.
+- **`tabsListVariants` and `tabsTriggerVariants`** are exported, with a new `link: true` option that paints the active tab on `aria-current="page"`. Use them for nav links that look like tabs, without a `Tabs` root.
+
+### Charts
+- **`makeStackedBarShape(keys, key, { cellProps: true })`** passes each `<Cell>`'s `fillOpacity`, `opacity`, `style`, `className` and event handlers to its segment. Without the option the output is the same as before. New type: `StackedBarShapeOptions`.
+- **Reference lines and single lines:** `REFERENCE_LINE_PROPS` (a month's median or a target, cold ink, dashed), `REFERENCE_MARK_PROPS` (a lighter per-bucket reference), `REFERENCE_LABEL`, `REFERENCE_CAPTION`, `SINGLE_LINE_PROPS` and `SINGLE_LINE_DOT` (a trend line in the warm data ink). They spread on Recharts' `<ReferenceLine>` / `<Line>` or on plain SVG.
+
+### Components
+- **`HoverCard`** (`HoverCard.Trigger`, `HoverCard.Content`): a popover that opens on hover or keyboard focus and admits links. A click pins it and moves focus inside. Same surface as `Popover`; `openDelay` 80ms and `closeDelay` 150ms by default.
+- **`Select.Trigger variant="ghost"`** for inline filters: no field box, Button ghost's greys on hover and while open. With a narrow trigger, give `Select.Content` a width (`className="w-auto min-w-48 max-w-none"`).
+- **`Alert layout="inline"`** puts the description on the first row, next to the icon and the action, for one-line alerts without a title. Default: `"stacked"`. New type: `AlertLayout`.
+- **`Breadcrumb.Page asChild`** renders the current crumb as its child (e.g. the page's `<h1>`), with `aria-current="page"` and the page styles.
+- **`Skeleton` stops pulsing for users who prefer reduced motion.** Nobody else sees a difference.
+
+### DataTable
+- **`loading` and `skeletonCount`** (default 5): skeleton rows, one per visible column, and `aria-busy` on the table.
+- **`getRowProps(row, rowId)`**: attributes for each body row (`data-testid`, `className`, handlers). The table keeps its own state, role and row click. New type: `DataTableRowProps`. Per-column classes already existed as `meta.thClassName` / `meta.tdClassName`.
+
+### Combobox
+- **`filterBy="label"`** matches what the user types against the visible label (`itemToStringLabel`) instead of `itemToStringValue`. Default: `"value"`. A custom `filter` still wins.
+- **Fix: clearing a controlled single Combobox from outside.** Setting `value` to `null` now empties the input text too. Before, the old label stayed in the input. Apps that remounted the Combobox with a `key` to clear it can drop that.
+
+### Forms (`@obel-arg/malbec-ui/form`)
+- **`setServerErrors(form, { form?, fields? })` and `<FormServerError form={form} />`**: errors from the server, for the whole form (shown as a destructive `Alert`) or per field (under the field). They clear on the next change when the form has validators, or by hand with `setServerErrors(form, {})`. New types: `ServerErrors`, `FormServerErrorProps`.
+
 ## v2.2.0 — 2026-12-04
 
 New `platform` theme preset for the Malbec Platform staff console, themes can now set the text colour drawn on `primary`, and four components come up from the apps: `Markdown`, `StatusIndicator`, `StatusHistory` and `FactList`. Nothing changes in the other apps' screens: everything is opt-in.
