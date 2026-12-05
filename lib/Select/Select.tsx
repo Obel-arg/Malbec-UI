@@ -143,7 +143,10 @@ export type { SelectTriggerVariant };
 export type SelectTriggerProps = React.ComponentPropsWithoutRef<
   typeof SelectPrimitive.Trigger
 > & {
-  /** `bare` renders the trigger inline, without border, background or padding. */
+  /**
+   * `bare` renders the trigger inline, without border, background or padding. `ghost` is the
+   * light trigger of an inline filter: no field box, grey on hover and while open.
+   */
   variant?: SelectTriggerVariant;
 };
 

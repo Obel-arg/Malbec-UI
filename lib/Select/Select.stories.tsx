@@ -207,3 +207,58 @@ export const Bare: Story = {
     </p>
   ),
 };
+
+export const Ghost: Story = {
+  name: "Variant · Ghost (inline filter)",
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Select } from "@obel-arg/malbec-ui";
+
+<div className="flex items-center gap-1">
+  <Select defaultValue="acme">
+    <Select.Trigger variant="ghost" aria-label="Tenant">
+      <span className="text-malbec-muted-text">Tenant</span>
+      <span className="font-medium">
+        <Select.Value />
+      </span>
+    </Select.Trigger>
+    <Select.Content align="end" className="w-auto min-w-48 max-w-none">
+      <Select.Item value="acme">Acme Records</Select.Item>
+      <Select.Item value="sur">Sur Música</Select.Item>
+    </Select.Content>
+  </Select>
+</div>`,
+      },
+    },
+  },
+  render: () => (
+    <div className="malbec-font-sans ui:flex ui:items-center ui:gap-1">
+      <Select defaultValue="acme">
+        <Select.Trigger variant="ghost" aria-label="Tenant">
+          <span className="ui:text-malbec-muted-text">Tenant</span>
+          <span className="ui:font-medium">
+            <Select.Value />
+          </span>
+        </Select.Trigger>
+        <Select.Content align="end" className="ui:w-auto ui:min-w-48 ui:max-w-none">
+          <Select.Item value="acme">Acme Records</Select.Item>
+          <Select.Item value="sur">Sur Música</Select.Item>
+        </Select.Content>
+      </Select>
+      <Select defaultValue="30">
+        <Select.Trigger variant="ghost" aria-label="Período">
+          <span className="ui:text-malbec-muted-text">Período</span>
+          <span className="ui:font-medium">
+            <Select.Value />
+          </span>
+        </Select.Trigger>
+        <Select.Content align="end" className="ui:w-auto ui:min-w-48 ui:max-w-none">
+          <Select.Item value="7">Últimos 7 días</Select.Item>
+          <Select.Item value="30">Últimos 30 días</Select.Item>
+          <Select.Item value="90">Últimos 90 días</Select.Item>
+        </Select.Content>
+      </Select>
+    </div>
+  ),
+};
