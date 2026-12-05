@@ -19,4 +19,18 @@ describe("Skeleton", () => {
     const { container } = render(<Skeleton circle className="ui:size-8" />);
     expect(classesOf(container.firstElementChild!)).toContain("ui:rounded-full");
   });
+
+  it("stops pulsing for users who prefer reduced motion, and still pulses for everyone else", () => {
+    const { container } = render(<Skeleton className="ui:h-4 ui:w-32" />);
+    expect(classesOf(container.firstElementChild!)).toEqual(
+      expect.arrayContaining(["ui:animate-pulse", "ui:motion-reduce:animate-none"]),
+    );
+  });
+
+  it("an app's own animation class still merges over the pulse", () => {
+    const { container } = render(<Skeleton className="ui:animate-none" />);
+    const classes = classesOf(container.firstElementChild!);
+    expect(classes).toContain("ui:animate-none");
+    expect(classes).not.toContain("ui:animate-pulse");
+  });
 });
