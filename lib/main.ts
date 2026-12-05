@@ -105,7 +105,7 @@ export {
   makeDottedAxisTick,
   makeStackedBarShape,
 } from "./charts/chart-style";
-export type { ChartCardProps } from "./charts/chart-style";
+export type { ChartCardProps, StackedBarShapeOptions } from "./charts/chart-style";
 export { Donut, foldDonutData } from "./charts/Donut";
 export type { DonutDatum, DonutProps } from "./charts/Donut";
 export { PctBlocks, pctBlocksFilled } from "./charts/PctBlocks";

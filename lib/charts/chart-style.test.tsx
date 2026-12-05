@@ -14,6 +14,14 @@ import {
   topCapPath,
   rightCapPath,
   BAR_CAP_RADIUS,
+  CHART_INK,
+  CHART_LABEL_INK,
+  REFERENCE_LABEL,
+  REFERENCE_LINE_PROPS,
+  REFERENCE_MARK_PROPS,
+  SERIES_INK,
+  SINGLE_LINE_DOT,
+  SINGLE_LINE_PROPS,
 } from "./chart-style";
 import * as barrel from "../main";
 
@@ -110,6 +118,26 @@ describe("marks (charts.md §4, §8)", () => {
     expect(path.getAttribute("stroke")).toBe("var(--color-background-100)");
     fireEvent.click(path);
     expect(clicked).toBe(1);
+  });
+
+  it("reference lines are chrome: cold CHART_INK, dashed, never the warm data ink", () => {
+    const line = svg(<line {...REFERENCE_LINE_PROPS} x1={0} x2={100} y1={10} y2={10} />)!;
+    expect(line.getAttribute("stroke")).toBe(`rgb(${CHART_INK})`);
+    expect(line.getAttribute("stroke-dasharray")).toBe("6 4");
+    expect(line.getAttribute("stroke-width")).toBe("1.25");
+    expect(REFERENCE_MARK_PROPS.stroke).toBe(`rgba(${CHART_INK}, 0.55)`);
+    for (const stroke of [REFERENCE_LINE_PROPS.stroke, REFERENCE_MARK_PROPS.stroke]) {
+      expect(stroke).not.toContain(SERIES_INK);
+    }
+    expect(REFERENCE_LABEL.fill).toBe(CHART_LABEL_INK);
+  });
+
+  it("a single data line is drawn in the warm SERIES_INK", () => {
+    const line = svg(<polyline {...SINGLE_LINE_PROPS} points="0,0 10,10" />)!;
+    expect(line.getAttribute("stroke")).toBe(`rgba(${SERIES_INK}, 0.6)`);
+    expect(line.getAttribute("stroke-width")).toBe("1.5");
+    expect(line.getAttribute("fill")).toBe("none");
+    expect(SINGLE_LINE_DOT.fill).toContain(SERIES_INK);
   });
 
   it("CrosshairCursor accepts a bar band and line points", () => {

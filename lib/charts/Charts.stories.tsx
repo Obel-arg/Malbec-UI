@@ -1,12 +1,16 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   CHART_TICK,
   ChartCard,
   ChartMarkDefs,
   CrosshairCursor,
   DottedGridLine,
+  REFERENCE_LABEL,
+  REFERENCE_LINE_PROPS,
+  SINGLE_LINE_DOT,
+  SINGLE_LINE_PROPS,
   TOOLTIP_CARD_CLASS,
   legendSwatchStyle,
   makeDottedAxisTick,
@@ -214,6 +218,67 @@ const [selected, setSelected] = useState("Sep");
       </>
     );
   },
+};
+
+const weekly = [
+  { semana: "S1", activos: 38 },
+  { semana: "S2", activos: 42 },
+  { semana: "S3", activos: 35 },
+  { semana: "S4", activos: 47 },
+  { semana: "S5", activos: 44 },
+  { semana: "S6", activos: 51 },
+];
+const MEDIAN = 43;
+
+export const LineWithReference: Story = {
+  name: "Single line with a reference",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A single data line in the warm ink (`SINGLE_LINE_PROPS`, `SINGLE_LINE_DOT`) and a reference line (median, average, target) in the cold chrome ink (`REFERENCE_LINE_PROPS`, `REFERENCE_LABEL`). `REFERENCE_MARK_PROPS` is the lighter per-bucket reference; `REFERENCE_CAPTION` styles a caption under the value.",
+      },
+      source: {
+        code: `import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  CHART_TICK, ChartCard, CrosshairCursor, DottedGridLine, REFERENCE_LABEL, REFERENCE_LINE_PROPS,
+  SINGLE_LINE_DOT, SINGLE_LINE_PROPS, makeDottedAxisTick,
+} from "@obel-arg/malbec-ui";
+
+<ChartCard className="w-[640px]">
+  <ResponsiveContainer width="100%" height={220}>
+    <LineChart data={weekly} margin={{ top: 8, right: 56, bottom: 0, left: 0 }}>
+      <CartesianGrid vertical={false} horizontal={DottedGridLine} />
+      <XAxis dataKey="semana" axisLine={false} tickLine={false} tick={CHART_TICK} />
+      <YAxis axisLine={false} tickLine={false} tick={makeDottedAxisTick(String)} width={36} />
+      <Tooltip cursor={<CrosshairCursor />} />
+      <ReferenceLine y={median} {...REFERENCE_LINE_PROPS}
+        label={{ value: \`Mediana \${median}\`, position: "right", ...REFERENCE_LABEL }} />
+      <Line dataKey="activos" type="monotone" {...SINGLE_LINE_PROPS} dot={SINGLE_LINE_DOT} />
+    </LineChart>
+  </ResponsiveContainer>
+</ChartCard>`,
+      },
+    },
+  },
+  render: () => (
+    <ChartCard className="ui:w-[640px]">
+      <ResponsiveContainer width="100%" height={220}>
+        <LineChart data={weekly} margin={{ top: 8, right: 56, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} horizontal={DottedGridLine} />
+          <XAxis dataKey="semana" axisLine={false} tickLine={false} tick={CHART_TICK} />
+          <YAxis axisLine={false} tickLine={false} tick={makeDottedAxisTick(String)} width={36} />
+          <Tooltip cursor={<CrosshairCursor />} />
+          <ReferenceLine
+            y={MEDIAN}
+            {...REFERENCE_LINE_PROPS}
+            label={{ value: `Mediana ${MEDIAN}`, position: "right", ...REFERENCE_LABEL }}
+          />
+          <Line dataKey="activos" type="monotone" {...SINGLE_LINE_PROPS} dot={SINGLE_LINE_DOT} isAnimationActive={false} />
+        </LineChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  ),
 };
 
 const vendors = [

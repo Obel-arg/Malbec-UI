@@ -125,3 +125,49 @@ export const snapToDotGrid = (value: number) =>
 /** Snap the START of a row upwards, so its first dot stays inside the plot. */
 export const snapDotRowStart = (value: number) =>
   Math.ceil((value - PHASE) / PLOT_DOT_STEP) * PLOT_DOT_STEP + PHASE;
+
+// ---------------------------------------------------------------------------
+// Reference lines (median, average, target): chrome, so the cold ink — never data ink, never brand
+// ---------------------------------------------------------------------------
+
+/** A reference across the whole plot (a month's median, a target). */
+export const REFERENCE_LINE_STROKE = `rgb(${CHART_INK})`;
+export const REFERENCE_LINE_DASH = "6 4";
+export const REFERENCE_LINE_WIDTH = 1.25;
+/** Spread on Recharts' `<ReferenceLine>` or on a plain SVG `<line>`. */
+export const REFERENCE_LINE_PROPS = {
+  stroke: REFERENCE_LINE_STROKE,
+  strokeDasharray: REFERENCE_LINE_DASH,
+  strokeWidth: REFERENCE_LINE_WIDTH,
+} as const;
+
+/** A lighter reference drawn per bucket, beside its marks (each day's median over its bars). */
+export const REFERENCE_MARK_STROKE = `rgba(${CHART_INK}, 0.55)`;
+export const REFERENCE_MARK_DASH = "3 3";
+export const REFERENCE_MARK_WIDTH = 1.5;
+export const REFERENCE_MARK_PROPS = {
+  stroke: REFERENCE_MARK_STROKE,
+  strokeDasharray: REFERENCE_MARK_DASH,
+  strokeWidth: REFERENCE_MARK_WIDTH,
+} as const;
+
+/** The value written at the end of a reference line. */
+export const REFERENCE_LABEL = { fill: CHART_LABEL_INK, fontSize: 11.5, fontWeight: 600 } as const;
+/** The caption under that value (what the line is: "median of the month"). */
+export const REFERENCE_CAPTION = { fill: CHART_AXIS_TEXT, fontSize: 10.5 } as const;
+
+// ---------------------------------------------------------------------------
+// A single data line (trend, sparkline): warm ink, it carries no identity
+// ---------------------------------------------------------------------------
+
+export const SINGLE_LINE_STROKE = `rgba(${SERIES_INK}, 0.6)`;
+export const SINGLE_LINE_WIDTH = 1.5;
+/** Spread on Recharts' `<Line>` or on an SVG `<polyline>` / `<path>`. */
+export const SINGLE_LINE_PROPS = {
+  fill: "none",
+  stroke: SINGLE_LINE_STROKE,
+  strokeWidth: SINGLE_LINE_WIDTH,
+  strokeLinejoin: "round",
+} as const;
+/** The points of a single line: `dot={SINGLE_LINE_DOT}` on `<Line>`, or spread on a `<circle>`. */
+export const SINGLE_LINE_DOT = { r: 2, fill: `rgba(${SERIES_INK}, 0.7)`, strokeWidth: 0 } as const;
