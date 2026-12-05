@@ -686,6 +686,36 @@ const columns: ColumnDef<SettlementRow>[] = [
   },
 };
 
+export const RowAttributes: Story = {
+  name: "With row attributes",
+  render: () => (
+    <DataTable
+      getRowId={(r) => r.id}
+      columns={settlementColumns}
+      data={settlementRows}
+      emptyLabel="Sin shows"
+      enableSorting={false}
+      getRowProps={(row, rowId) => ({ "data-testid": `settlement-${rowId}`, "data-show": row.show })}
+    />
+  ),
+  parameters: {
+    docs: {
+      source: {
+        code: `// \`getRowProps\` puts attributes on each body <tr>: test ids, data-* hooks, aria-*, a class.
+<DataTable
+  getRowId={(r) => r.id}
+  columns={columns}
+  data={rows}
+  emptyLabel="Sin shows"
+  getRowProps={(row, rowId) => ({ "data-testid": \`settlement-\${rowId}\`, "data-show": row.show })}
+/>
+
+// In a test: screen.getByTestId("settlement-1")`,
+      },
+    },
+  },
+};
+
 export const Loading: Story = {
   render: () => (
     <DataTable

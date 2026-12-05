@@ -250,6 +250,7 @@ export type {
   DataTableProps,
   DataTableRenderFooterContext,
   DataTableRowEvent,
+  DataTableRowProps,
 } from "./DataTable/DataTable";
 export type {
   DatePickerProps,
