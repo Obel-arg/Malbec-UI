@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   AREA_ALPHAS,
@@ -87,6 +87,29 @@ describe("marks (charts.md §4, §8)", () => {
     expect(capped("b")).toBe(true);
     expect(capped("a")).toBe(false);
     expect(capped("c")).toBe(false);
+  });
+
+  it("makeStackedBarShape ignores Cell props by default (output unchanged)", () => {
+    const props = {
+      x: 0, y: 0, width: 48, height: 20, fill: "x", payload: { a: 3 },
+      fillOpacity: 0.4, style: { cursor: "pointer" }, onClick: () => {},
+    };
+    const path = svg(makeStackedBarShape(["a"], "a")(props))!;
+    expect(path.getAttributeNames().sort()).toEqual(["d", "fill", "stroke", "stroke-width"]);
+  });
+
+  it("makeStackedBarShape passes Cell props through with { cellProps: true }", () => {
+    let clicked = 0;
+    const props = {
+      x: 0, y: 0, width: 48, height: 20, fill: "x", payload: { a: 3 },
+      fillOpacity: 0.4, style: { cursor: "pointer" }, onClick: () => clicked++,
+    };
+    const path = svg(makeStackedBarShape(["a"], "a", { cellProps: true })(props)) as SVGPathElement;
+    expect(path.getAttribute("fill-opacity")).toBe("0.4");
+    expect(path.style.cursor).toBe("pointer");
+    expect(path.getAttribute("stroke")).toBe("var(--color-background-100)");
+    fireEvent.click(path);
+    expect(clicked).toBe(1);
   });
 
   it("CrosshairCursor accepts a bar band and line points", () => {

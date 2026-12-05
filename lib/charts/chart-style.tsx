@@ -88,12 +88,47 @@ export function ChartMarkDefs() {
   );
 }
 
+export interface StackedBarShapeOptions {
+  /**
+   * Pass through what a `<Cell>` (or the `<Bar>`) sets on each segment: `fillOpacity`, `opacity`,
+   * `style`, `className` and event handlers (`onClick`, `onMouseEnter`, …). Off by default, so
+   * existing charts render exactly as before.
+   */
+  cellProps?: boolean;
+}
+
+/** Props of a `Cell` that make sense on the segment's `<path>` (fill is always applied). */
+const CELL_PASSTHROUGH = ["fillOpacity", "opacity", "style", "className"] as const;
+
+function cellPassthrough(props: Record<string, unknown>): React.SVGProps<SVGPathElement> {
+  const out: Record<string, unknown> = {};
+  for (const key of CELL_PASSTHROUGH) if (props[key] !== undefined) out[key] = props[key];
+  for (const [key, value] of Object.entries(props)) {
+    if (/^on[A-Z]/.test(key) && typeof value === "function") out[key] = value;
+  }
+  return out as React.SVGProps<SVGPathElement>;
+}
+
 /**
  * `shape` for a stacked `Bar`: the rounded cap goes only on the top segment with a value > 0 in
  * that column (Recharts' `radius` would round the wrong one when the last series is 0).
+ *
+ * With `{ cellProps: true }` each segment keeps what its `<Cell>` sets (a dimmed `fillOpacity`, a
+ * clickable `onClick` + `style={{ cursor: "pointer" }}`):
+ *
+ * ```tsx
+ * <Bar dataKey="a" stackId="s" shape={makeStackedBarShape(keys, "a", { cellProps: true })}>
+ *   {rows.map((row) => <Cell key={row.id} fillOpacity={row.dim ? 0.4 : undefined} onClick={() => open(row)} />)}
+ * </Bar>
+ * ```
  */
-export function makeStackedBarShape(seriesKeys: readonly string[], seriesKey: string) {
+export function makeStackedBarShape(
+  seriesKeys: readonly string[],
+  seriesKey: string,
+  options: StackedBarShapeOptions = {},
+) {
   const topFirst = [...seriesKeys].reverse();
+  const passCellProps = options.cellProps === true;
   return function StackedBarShape(raw: unknown): React.ReactElement {
     const props = (raw ?? {}) as Record<string, unknown>;
     const [x, y, w, h] = [props.x, props.y, props.width, props.height].map(Number);
@@ -102,6 +137,7 @@ export function makeStackedBarShape(seriesKeys: readonly string[], seriesKey: st
     const topKey = topFirst.find((key) => Number(payload?.[key]) > 0);
     return (
       <path
+        {...(passCellProps ? cellPassthrough(props) : undefined)}
         d={topCapPath(x, y, w, h, topKey === seriesKey ? BAR_CAP_RADIUS : 0)}
         fill={String(props.fill)}
         stroke={CHART_SURFACE}

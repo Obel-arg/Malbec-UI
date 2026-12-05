@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   CHART_TICK,
   ChartCard,
@@ -136,6 +137,83 @@ const SERIES = ["Venta general", "Preventa", "Invitaciones"];
       </ChartCard>
     </>
   ),
+};
+
+const MONTHS = data.map((row) => row.mes);
+
+export const StackedBarsWithCells: Story = {
+  name: "Stacked bars with Cell props",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`makeStackedBarShape(keys, key, { cellProps: true })` keeps what each `<Cell>` sets: here the selected month stays full and the rest dim, and every column is clickable.",
+      },
+      source: {
+        code: `import { Bar, BarChart, Cell, ResponsiveContainer, XAxis } from "recharts";
+import { CHART_TICK, ChartCard, ChartMarkDefs, makeStackedBarShape, seriesPaint } from "@obel-arg/malbec-ui";
+
+const [selected, setSelected] = useState("Sep");
+
+<>
+  <ChartMarkDefs />
+  <ChartCard className="w-[640px]">
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={data}>
+        <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={CHART_TICK} />
+        {SERIES.map((key, i) => (
+          <Bar key={key} dataKey={key} stackId="a" barSize={48} fill={seriesPaint(i)}
+            shape={makeStackedBarShape(SERIES, key, { cellProps: true })}>
+            {data.map((row) => (
+              <Cell key={row.mes}
+                fillOpacity={row.mes === selected ? undefined : 0.4}
+                style={{ cursor: "pointer" }}
+                onClick={() => setSelected(row.mes)} />
+            ))}
+          </Bar>
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
+  </ChartCard>
+</>`,
+      },
+    },
+  },
+  render: function Render() {
+    const [selected, setSelected] = useState("Sep");
+    return (
+      <>
+        <ChartMarkDefs />
+        <ChartCard className="ui:w-[640px]">
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={data}>
+              <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={CHART_TICK} />
+              {SERIES.map((key, i) => (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  stackId="a"
+                  barSize={48}
+                  fill={seriesPaint(i)}
+                  shape={makeStackedBarShape(SERIES, key, { cellProps: true })}
+                  isAnimationActive={false}
+                >
+                  {MONTHS.map((mes) => (
+                    <Cell
+                      key={mes}
+                      fillOpacity={mes === selected ? undefined : 0.4}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => setSelected(mes)}
+                    />
+                  ))}
+                </Bar>
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </>
+    );
+  },
 };
 
 const vendors = [
