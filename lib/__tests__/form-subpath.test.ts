@@ -29,4 +29,11 @@ describe("@tanstack/react-form is an optional peer (2.0)", () => {
       require: "./dist/form.cjs",
     });
   });
+
+  it("server errors live in malbec-ui/form only", () => {
+    for (const name of ["FormServerError", "setServerErrors"]) {
+      expect(form).toHaveProperty(name);
+      expect(api).not.toHaveProperty(name);
+    }
+  });
 });

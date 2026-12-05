@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { revalidateLogic } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "../Button/Button";
@@ -15,6 +16,8 @@ import { Select } from "../Select/Select";
 import { Textarea } from "../Textarea/Textarea";
 import { ToggleGroup } from "../ToggleGroup/ToggleGroup";
 import { Form } from "./Form";
+import { FormServerError } from "./FormServerError";
+import { setServerErrors } from "./server-errors";
 import { useForm } from "./use-form";
 
 /** True once the field has been visited (touched/blurred) AND has errors. */
@@ -1742,4 +1745,120 @@ function UsernameForm() {
     };
     return <Demo />;
   },
+};
+
+const clientSchema = z.object({
+  name: z.string().min(1, "Requerido"),
+  slug: z.string().min(1, "Requerido"),
+});
+
+/** Stands in for the API: "fenix" is taken, anything else fails with a form-level message. */
+async function fakeCreateClient(value: { name: string; slug: string }) {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (value.slug === "fenix") return { ok: false as const, fields: { slug: "Ese slug ya existe." } };
+  return { ok: false as const, message: "No se pudo crear el cliente. Probá de nuevo en un rato." };
+}
+
+function ClientForm() {
+  const form = useForm({
+    defaultValues: { name: "Fénix Entertainment", slug: "fenix" },
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: clientSchema },
+    onSubmit: async ({ value, formApi }) => {
+      const res = await fakeCreateClient(value);
+      if (!res.ok) setServerErrors(formApi, { form: res.message, fields: res.fields });
+    },
+  });
+
+  return (
+    <div className="ui:w-96">
+      <Form form={form}>
+        <Field.Group>
+          <form.AppField name="name">
+            {(field) => (
+              <field.Field label="Nombre" required>
+                <Input
+                  id={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                />
+              </field.Field>
+            )}
+          </form.AppField>
+          <form.AppField name="slug">
+            {(field) => (
+              <field.Field label="Slug" description="Probá con otro slug para ver el error del formulario." required>
+                <Input
+                  id={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                />
+              </field.Field>
+            )}
+          </form.AppField>
+          <FormServerError form={form} />
+          <div className="ui:flex ui:justify-end">
+            <Button htmlType="submit" size="md">
+              <Button.Text>Crear cliente</Button.Text>
+            </Button>
+          </div>
+        </Field.Group>
+      </Form>
+    </div>
+  );
+}
+
+/**
+ * `setServerErrors` puts what the API rejected on the form: a message per field (under that field)
+ * and one for the whole form, which `<FormServerError>` shows. They clear on the next change.
+ */
+export const ServerErrors: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `import { revalidateLogic } from "@tanstack/react-form";
+import { Button, Field, Input } from "@obel-arg/malbec-ui";
+import { Form, FormServerError, setServerErrors, useForm } from "@obel-arg/malbec-ui/form";
+
+function ClientForm() {
+  const form = useForm({
+    defaultValues: { name: "", slug: "" },
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: clientSchema },
+    onSubmit: async ({ value, formApi }) => {
+      const res = await createClient(value);
+      // { form: "No se pudo crear el cliente." } and/or { fields: { slug: "Ese slug ya existe." } }
+      if (!res.ok) setServerErrors(formApi, { form: res.message, fields: res.fields });
+    },
+  });
+
+  return (
+    <Form form={form}>
+      <Field.Group>
+        <form.AppField name="slug">
+          {(field) => (
+            <field.Field label="Slug" required>
+              <Input
+                id={field.name}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+              />
+            </field.Field>
+          )}
+        </form.AppField>
+        <FormServerError form={form} />
+        <Button htmlType="submit" size="md">
+          <Button.Text>Crear cliente</Button.Text>
+        </Button>
+      </Field.Group>
+    </Form>
+  );
+}`,
+      },
+    },
+  },
+  render: () => <ClientForm />,
 };
