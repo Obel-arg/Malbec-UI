@@ -16,6 +16,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { Checkbox } from "../Checkbox/Checkbox";
+import { Skeleton } from "../Skeleton/Skeleton";
 import { useMalbecLabels } from "../i18n/MalbecLabelsProvider";
 import type { MalbecLabels } from "../i18n/labels";
 import { Table, type TableAppearance, type TableRootProps } from "../Table/Table";
@@ -124,6 +125,13 @@ interface DataTableBaseProps<TData, TValue> {
    * the row somewhere else.
    */
   onRowClick?: (rowId: string, rowData: TData, event: DataTableRowEvent) => void;
+  /**
+   * While `true`, the body shows `skeletonCount` placeholder rows (one `Skeleton` per visible
+   * column) instead of `data` or `emptyLabel`, and the table carries `aria-busy`. Defaults to `false`.
+   */
+  loading?: boolean;
+  /** Number of placeholder rows while `loading`. Defaults to 5. */
+  skeletonCount?: number;
 }
 
 type DataTableWithRowSelectionProps<TData, TValue> = DataTableBaseProps<
@@ -223,6 +231,8 @@ export function DataTable<TData, TValue>({
   selectedRowIds,
   onSelectedRowIdsChange,
   onRowClick,
+  loading = false,
+  skeletonCount = 5,
 }: DataTableProps<TData, TValue>) {
   const [innerSorting, setInnerSorting] = useState<SortingState>([]);
   const sorting = sortingProp ?? innerSorting;
@@ -345,6 +355,7 @@ export function DataTable<TData, TValue>({
         stackOnMobile={stackOnMobile}
         stickyHeader={stickyHeader}
         containerClassName={tableContainerClassName}
+        aria-busy={loading || undefined}
       >
         {tableChildrenStart}
         <Table.Header>
@@ -377,7 +388,28 @@ export function DataTable<TData, TValue>({
           ))}
         </Table.Header>
         <Table.Body className="ui:[&>tr:hover]:bg-background-200/50">
-          {table.getRowModel().rows.length ? (
+          {loading ? (
+            Array.from({ length: Math.max(1, skeletonCount) }, (_, index) => (
+              <Table.Row
+                key={`skeleton-${index}`}
+                data-slot="data-table-skeleton-row"
+                className="ui:hover:bg-transparent"
+              >
+                {table.getVisibleLeafColumns().map((column) => (
+                  <Table.Cell
+                    key={column.id}
+                    className={dataCellClassName(column, tableAppearance, stickySelectionColumn)}
+                  >
+                    <Skeleton
+                      className={
+                        column.id === "select" ? "ui:mx-auto ui:size-4" : "ui:h-4 ui:w-full"
+                      }
+                    />
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          ) : table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => (
               <Table.Row
                 key={row.id}
