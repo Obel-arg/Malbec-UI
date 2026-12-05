@@ -43,6 +43,7 @@ export { Input } from "./Input/Input";
 export { InputOtp } from "./InputOtp/InputOtp";
 export { Label } from "./Label/Label";
 export { Popover } from "./Popover/Popover";
+export { HoverCard } from "./HoverCard/HoverCard";
 export { Select } from "./Select/Select";
 export { Dialog } from "./Dialog/Dialog";
 export { Sheet } from "./Sheet/Sheet";
@@ -324,6 +325,11 @@ export type {
   PopoverAnchorProps,
   PopoverContentProps,
 } from "./Popover/Popover";
+export type {
+  HoverCardProps,
+  HoverCardTriggerProps,
+  HoverCardContentProps,
+} from "./HoverCard/HoverCard";
 export type {
   RadioGroupProps,
   RadioGroupItemProps,
