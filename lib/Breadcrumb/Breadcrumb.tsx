@@ -191,7 +191,10 @@ Breadcrumb.Page = BreadcrumbPage;
 Breadcrumb.Separator = BreadcrumbSeparator;
 Breadcrumb.Ellipsis = BreadcrumbEllipsis;
 
-/** shadcn-style names — same as `Breadcrumb.List` / `Breadcrumb.Item` / … */
+/**
+ * Named parts — same components as `Breadcrumb.List` / `Breadcrumb.Item` / … A Server Component
+ * can't read `Breadcrumb.Item` off a client reference, so it imports these instead.
+ */
 export {
   BreadcrumbEllipsis,
   BreadcrumbItem,

@@ -145,5 +145,8 @@ Alert.Title = AlertTitle;
 Alert.Description = AlertDescription;
 Alert.Action = AlertAction;
 
-/** shadcn-style names — same as `Alert.Title` / `Alert.Description` / … */
+/**
+ * Named parts — same components as `Alert.Title` / `Alert.Description` / … A Server Component
+ * can't read `Alert.Title` off a client reference, so it imports these instead.
+ */
 export { AlertIcon, AlertTitle, AlertDescription, AlertAction };

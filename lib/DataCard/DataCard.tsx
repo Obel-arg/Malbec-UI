@@ -173,3 +173,9 @@ export const DataCard = DataCardRoot as DataCardComponent;
 DataCard.Frame = DataCardFrame;
 DataCard.Block = DataCardBlock;
 DataCard.Title = DataCardTitle;
+
+/**
+ * Named parts — same components as `DataCard.Frame` / `.Block` / `.Title`. A Server Component
+ * can't read `DataCard.Frame` off a client reference, so it imports these instead.
+ */
+export { DataCardBlock, DataCardFrame, DataCardTitle };

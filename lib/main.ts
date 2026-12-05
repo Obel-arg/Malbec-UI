@@ -12,13 +12,21 @@ export { Spinner } from "./Spinner/Spinner";
 export { Button } from "./Button/Button";
 /** Button classes for elements that can't be a <Button> (e.g. a framework Link without asChild). */
 export { buttonVariants } from "./Button/button-variants";
-export { Alert } from "./Alert/Alert";
+export { Alert, AlertAction, AlertDescription, AlertIcon, AlertTitle } from "./Alert/Alert";
 export { AlertDialog } from "./AlertDialog/AlertDialog";
 export { Avatar, AvatarGroup, AvatarGroupCount } from "./Avatar/Avatar";
 export { Badge } from "./Badge/Badge";
 export { StatusBadge } from "./Badge/StatusBadge";
 export { PRIORITY_TONE } from "./Badge/status-tone";
-export { Breadcrumb } from "./Breadcrumb/Breadcrumb";
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./Breadcrumb/Breadcrumb";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { Combobox } from "./Combobox/Combobox";
 export { Command } from "./Command/Command";
@@ -65,10 +73,20 @@ export { Chart } from "./Chart/Chart";
 export { DataTable } from "./DataTable/DataTable";
 export { SortableColumnHeader } from "./DataTable/sortable-column-header";
 export { Steps } from "./Steps/Steps";
-export { Table } from "./Table/Table";
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortableHead,
+} from "./Table/Table";
 // Round B: surfaces
 export { Notice } from "./Notice/Notice";
-export { DataCard } from "./DataCard/DataCard";
+export { DataCard, DataCardBlock, DataCardFrame, DataCardTitle } from "./DataCard/DataCard";
 export { EmptyState } from "./EmptyState/EmptyState";
 export { Skeleton } from "./Skeleton/Skeleton";
 
