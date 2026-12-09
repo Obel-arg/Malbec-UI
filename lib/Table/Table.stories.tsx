@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMemo, useState } from "react";
-import { Table, type TableRootProps } from "./Table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type TableRootProps,
+} from "./Table";
 import {
   ArtistCellContent,
   FechasCellContent,
@@ -391,6 +399,60 @@ export const StackOnMobile: Story = {
             </Table.Row>
           ))}
         </Table.Body>
+      </Table>
+    </div>
+  ),
+};
+
+/**
+ * Named parts (`TableHeader`, `TableRow`, `TableCell`, …) are the same components as `Table.Row` &
+ * co. Use them from a Server Component: there `Table` is a client reference and `Table.Row` is
+ * undefined. The same goes for `AlertTitle`, `BreadcrumbItem`, `DataCardFrame`, …
+ */
+export const NamedParts: Story = {
+  name: "Named parts (Server Components)",
+  parameters: {
+    docs: {
+      source: {
+        code: `// app/shows/page.tsx (a Server Component)
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@obel-arg/malbec-ui";
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Show</TableHead>
+      <TableHead className="text-right">Entradas</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {rows.map((row) => (
+      <TableRow key={row.id}>
+        <TableCell>{row.show}</TableCell>
+        <TableCell className="text-right tabular-nums">{row.tickets}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>`,
+      },
+    },
+  },
+  render: () => (
+    <div className="ui:w-full ui:max-w-[720px]">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Show</TableHead>
+            <TableHead className="ui:text-right">Entradas</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {SHOW_ROWS.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell>{row.show}</TableCell>
+              <TableCell className="ui:text-right ui:tabular-nums">{row.tickets}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
     </div>
   ),

@@ -34,3 +34,57 @@ describe("Select.Value", () => {
     expect(classes.filter((c) => c.endsWith("=select-value]]:flex"))).toEqual([]);
   });
 });
+
+describe("Select.Trigger ghost variant", () => {
+  const triggerClasses = (variant?: "default" | "ghost") => {
+    const { container } = render(
+      <Select defaultValue="acme">
+        <Select.Trigger aria-label="Tenant" variant={variant}>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Item value="acme">Acme</Select.Item>
+        </Select.Content>
+      </Select>,
+    );
+    return container.querySelector('[data-slot="select-trigger"]')!.className.split(" ");
+  };
+
+  it("keeps the default field trigger unchanged", () => {
+    const classes = triggerClasses();
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "ui:h-10",
+        "ui:w-full",
+        "ui:bg-background-100",
+        "ui:border",
+        "ui:border-malbec-field-border",
+        "ui:aria-expanded:ring-1",
+      ]),
+    );
+    expect(classes).not.toContain("ui:hover:bg-background-200");
+  });
+
+  it("drops the field box and uses Button ghost's grey on hover and while open", () => {
+    const classes = triggerClasses("ghost");
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "ui:w-auto",
+        "ui:h-9",
+        "ui:border-0",
+        "ui:bg-transparent",
+        "ui:rounded-[8px]",
+        "ui:hover:bg-background-200",
+        "ui:aria-expanded:bg-background-200",
+        "ui:aria-expanded:ring-0",
+        // Keyboard focus is still visible.
+        "ui:focus-visible:ring-1",
+      ]),
+    );
+    expect(classes).not.toContain("ui:w-full");
+    expect(classes).not.toContain("ui:bg-background-100");
+    expect(classes).not.toContain("ui:border");
+    expect(classes).not.toContain("ui:h-10");
+    expect(classes).not.toContain("ui:aria-expanded:ring-1");
+  });
+});

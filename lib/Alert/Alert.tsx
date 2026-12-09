@@ -9,12 +9,13 @@ import {
   alertRootVariants,
   alertTitleVariants,
 } from "./alert-variants";
-import type { AlertVariant } from "./alert-variants";
+import type { AlertLayout, AlertVariant } from "./alert-variants";
 
-export type { AlertVariant } from "./alert-variants";
+export type { AlertLayout, AlertVariant } from "./alert-variants";
 
 type AlertContextValue = {
   variant: AlertVariant;
+  layout: AlertLayout;
 };
 
 const AlertContext = React.createContext<AlertContextValue | null>(null);
@@ -31,15 +32,20 @@ function useAlertContext(component: string): AlertContextValue {
 
 export interface AlertProps extends React.ComponentProps<"div"> {
   variant?: AlertVariant;
+  /**
+   * `inline` lays out a compact one-row alert without a title: icon, description and action on
+   * the same row. Default `stacked` (title on top, description below).
+   */
+  layout?: AlertLayout;
 }
 
 const AlertRoot = React.forwardRef<HTMLDivElement, AlertProps>(function AlertRoot(
-  { variant = "default", className, ...rest },
+  { variant = "default", layout = "stacked", className, ...rest },
   ref,
 ) {
   const ctx = React.useMemo<AlertContextValue>(
-    () => ({ variant }),
-    [variant],
+    () => ({ variant, layout }),
+    [variant, layout],
   );
 
   return (
@@ -50,6 +56,7 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertProps>(function AlertRoo
         role="alert"
         className={cn(alertRootVariants({ variant }), className)}
         data-variant={variant}
+        data-layout={layout === "inline" ? "inline" : undefined}
         {...rest}
       />
     </AlertContext.Provider>
@@ -104,12 +111,12 @@ export type AlertDescriptionProps = React.ComponentProps<"div">;
 
 const AlertDescription = React.forwardRef<HTMLDivElement, AlertDescriptionProps>(
   function AlertDescription({ className, ...rest }, ref) {
-    const { variant } = useAlertContext("Alert.Description");
+    const { variant, layout } = useAlertContext("Alert.Description");
     return (
       <div
         ref={ref}
         data-slot="alert-description"
-        className={cn(alertDescriptionVariants({ variant }), className)}
+        className={cn(alertDescriptionVariants({ variant, layout }), className)}
         {...rest}
       />
     );
@@ -145,5 +152,8 @@ Alert.Title = AlertTitle;
 Alert.Description = AlertDescription;
 Alert.Action = AlertAction;
 
-/** shadcn-style names — same as `Alert.Title` / `Alert.Description` / … */
+/**
+ * Named parts — same components as `Alert.Title` / `Alert.Description` / … A Server Component
+ * can't read `Alert.Title` off a client reference, so it imports these instead.
+ */
 export { AlertIcon, AlertTitle, AlertDescription, AlertAction };

@@ -1,6 +1,6 @@
 {
   "name": "@obel-arg/malbec-ui",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Malbec UI component library",
   "type": "module",
   "packageManager": "pnpm@11.28.8",
@@ -36,6 +36,11 @@
       "types": "./dist/lib/markdown.d.ts",
       "import": "./dist/markdown.js",
       "require": "./dist/markdown.cjs"
+    },
+    "./charts": {
+      "types": "./dist/lib/charts.d.ts",
+      "import": "./dist/charts.js",
+      "require": "./dist/charts.cjs"
     },
     "./theme/presets": {
       "types": "./dist/lib/theme/presets.d.ts",

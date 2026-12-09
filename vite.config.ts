@@ -49,6 +49,7 @@ export default defineConfig({
         'theme/presets': resolve(root, 'lib/theme/presets.ts'),
         form: resolve(root, 'lib/form.ts'),
         markdown: resolve(root, 'lib/markdown.ts'),
+        charts: resolve(root, 'lib/charts.ts'),
       },
       name: 'malbec-ui',
       formats: ['es', 'cjs'],

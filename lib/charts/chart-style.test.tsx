@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   AREA_ALPHAS,
@@ -14,6 +14,14 @@ import {
   topCapPath,
   rightCapPath,
   BAR_CAP_RADIUS,
+  CHART_INK,
+  CHART_LABEL_INK,
+  REFERENCE_LABEL,
+  REFERENCE_LINE_PROPS,
+  REFERENCE_MARK_PROPS,
+  SERIES_INK,
+  SINGLE_LINE_DOT,
+  SINGLE_LINE_PROPS,
 } from "./chart-style";
 import * as barrel from "../main";
 
@@ -87,6 +95,49 @@ describe("marks (charts.md §4, §8)", () => {
     expect(capped("b")).toBe(true);
     expect(capped("a")).toBe(false);
     expect(capped("c")).toBe(false);
+  });
+
+  it("makeStackedBarShape ignores Cell props by default (output unchanged)", () => {
+    const props = {
+      x: 0, y: 0, width: 48, height: 20, fill: "x", payload: { a: 3 },
+      fillOpacity: 0.4, style: { cursor: "pointer" }, onClick: () => {},
+    };
+    const path = svg(makeStackedBarShape(["a"], "a")(props))!;
+    expect(path.getAttributeNames().sort()).toEqual(["d", "fill", "stroke", "stroke-width"]);
+  });
+
+  it("makeStackedBarShape passes Cell props through with { cellProps: true }", () => {
+    let clicked = 0;
+    const props = {
+      x: 0, y: 0, width: 48, height: 20, fill: "x", payload: { a: 3 },
+      fillOpacity: 0.4, style: { cursor: "pointer" }, onClick: () => clicked++,
+    };
+    const path = svg(makeStackedBarShape(["a"], "a", { cellProps: true })(props)) as SVGPathElement;
+    expect(path.getAttribute("fill-opacity")).toBe("0.4");
+    expect(path.style.cursor).toBe("pointer");
+    expect(path.getAttribute("stroke")).toBe("var(--color-background-100)");
+    fireEvent.click(path);
+    expect(clicked).toBe(1);
+  });
+
+  it("reference lines are chrome: cold CHART_INK, dashed, never the warm data ink", () => {
+    const line = svg(<line {...REFERENCE_LINE_PROPS} x1={0} x2={100} y1={10} y2={10} />)!;
+    expect(line.getAttribute("stroke")).toBe(`rgb(${CHART_INK})`);
+    expect(line.getAttribute("stroke-dasharray")).toBe("6 4");
+    expect(line.getAttribute("stroke-width")).toBe("1.25");
+    expect(REFERENCE_MARK_PROPS.stroke).toBe(`rgba(${CHART_INK}, 0.55)`);
+    for (const stroke of [REFERENCE_LINE_PROPS.stroke, REFERENCE_MARK_PROPS.stroke]) {
+      expect(stroke).not.toContain(SERIES_INK);
+    }
+    expect(REFERENCE_LABEL.fill).toBe(CHART_LABEL_INK);
+  });
+
+  it("a single data line is drawn in the warm SERIES_INK", () => {
+    const line = svg(<polyline {...SINGLE_LINE_PROPS} points="0,0 10,10" />)!;
+    expect(line.getAttribute("stroke")).toBe(`rgba(${SERIES_INK}, 0.6)`);
+    expect(line.getAttribute("stroke-width")).toBe("1.5");
+    expect(line.getAttribute("fill")).toBe("none");
+    expect(SINGLE_LINE_DOT.fill).toContain(SERIES_INK);
   });
 
   it("CrosshairCursor accepts a bar band and line points", () => {

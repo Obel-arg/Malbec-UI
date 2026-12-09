@@ -36,13 +36,22 @@ export const selectTriggerVariants = cva(
         default: "",
         /** Inline inside text or a table cell: no box. The focus ring stays. */
         bare: "ui:h-auto ui:rounded-none ui:border-0 ui:bg-transparent ui:p-0",
+        /**
+         * Light trigger for inline filters ("Tenant  Acme ▾"): no field box, sized to its content,
+         * with `Button` ghost's grey on hover and while open instead of the open ring.
+         */
+        ghost: [
+          "ui:h-9 ui:w-auto ui:justify-start ui:gap-1.5 ui:rounded-[8px] ui:border-0 ui:bg-transparent ui:px-2.5 ui:py-0 ui:text-[13px]",
+          "ui:hover:bg-background-200 ui:active:bg-background-300",
+          "ui:aria-expanded:ring-0 ui:aria-expanded:bg-background-200",
+        ],
       },
     },
     defaultVariants: { variant: "default" },
   },
 );
 
-export type SelectTriggerVariant = "default" | "bare";
+export type SelectTriggerVariant = "default" | "bare" | "ghost";
 
 export const selectContentVariants = cva([
   "malbec-font-sans",

@@ -12,13 +12,21 @@ export { Spinner } from "./Spinner/Spinner";
 export { Button } from "./Button/Button";
 /** Button classes for elements that can't be a <Button> (e.g. a framework Link without asChild). */
 export { buttonVariants } from "./Button/button-variants";
-export { Alert } from "./Alert/Alert";
+export { Alert, AlertAction, AlertDescription, AlertIcon, AlertTitle } from "./Alert/Alert";
 export { AlertDialog } from "./AlertDialog/AlertDialog";
 export { Avatar, AvatarGroup, AvatarGroupCount } from "./Avatar/Avatar";
 export { Badge } from "./Badge/Badge";
 export { StatusBadge } from "./Badge/StatusBadge";
 export { PRIORITY_TONE } from "./Badge/status-tone";
-export { Breadcrumb } from "./Breadcrumb/Breadcrumb";
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./Breadcrumb/Breadcrumb";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { Combobox } from "./Combobox/Combobox";
 export { Command } from "./Command/Command";
@@ -35,6 +43,7 @@ export { Input } from "./Input/Input";
 export { InputOtp } from "./InputOtp/InputOtp";
 export { Label } from "./Label/Label";
 export { Popover } from "./Popover/Popover";
+export { HoverCard } from "./HoverCard/HoverCard";
 export { Select } from "./Select/Select";
 export { Dialog } from "./Dialog/Dialog";
 export { Sheet } from "./Sheet/Sheet";
@@ -58,6 +67,8 @@ export { Switch } from "./Switch/Switch";
 export { Toggle } from "./Toggle/Toggle";
 export { ToggleGroup } from "./ToggleGroup/ToggleGroup";
 export { Tabs } from "./Tabs/Tabs";
+// Tab look for nav links without a Tabs root (plain cva, usable from a Server Component).
+export { tabsListVariants, tabsTriggerVariants } from "./Tabs/tabs-variants";
 export { Textarea } from "./Textarea/Textarea";
 export { Tooltip } from "./Tooltip/Tooltip";
 export { Card } from "./Card/Card";
@@ -65,16 +76,37 @@ export { Chart } from "./Chart/Chart";
 export { DataTable } from "./DataTable/DataTable";
 export { SortableColumnHeader } from "./DataTable/sortable-column-header";
 export { Steps } from "./Steps/Steps";
-export { Table } from "./Table/Table";
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortableHead,
+} from "./Table/Table";
 // Round B: surfaces
 export { Notice } from "./Notice/Notice";
-export { DataCard } from "./DataCard/DataCard";
+export { DataCard, DataCardBlock, DataCardFrame, DataCardTitle } from "./DataCard/DataCard";
 export { EmptyState } from "./EmptyState/EmptyState";
 export { Skeleton } from "./Skeleton/Skeleton";
 
 // Round B: charts
 // Chart primitives of malbec-ux-ui (charts.md): inks, scales, dot-field card, sheen, grid, crosshair.
-export * from "./charts/chart-style";
+// Plain values come from `chart-tokens` (no "use client"), so a Server Component importing them
+// from the barrel gets values, not client references. React parts come from `chart-style`.
+export * from "./charts/chart-tokens";
+export {
+  ChartCard,
+  ChartMarkDefs,
+  CrosshairCursor,
+  DottedGridLine,
+  makeDottedAxisTick,
+  makeStackedBarShape,
+} from "./charts/chart-style";
+export type { ChartCardProps, StackedBarShapeOptions } from "./charts/chart-style";
 export { Donut, foldDonutData } from "./charts/Donut";
 export type { DonutDatum, DonutProps } from "./charts/Donut";
 export { PctBlocks, pctBlocksFilled } from "./charts/PctBlocks";
@@ -95,6 +127,7 @@ export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog";
 
 export type { MalbecThemeProviderProps } from "./theme";
 export type {
+  AlertLayout,
   AlertProps,
   AlertIconProps,
   AlertTitleProps,
@@ -217,6 +250,7 @@ export type {
   DataTableProps,
   DataTableRenderFooterContext,
   DataTableRowEvent,
+  DataTableRowProps,
 } from "./DataTable/DataTable";
 export type {
   DatePickerProps,
@@ -292,6 +326,11 @@ export type {
   PopoverAnchorProps,
   PopoverContentProps,
 } from "./Popover/Popover";
+export type {
+  HoverCardProps,
+  HoverCardTriggerProps,
+  HoverCardContentProps,
+} from "./HoverCard/HoverCard";
 export type {
   RadioGroupProps,
   RadioGroupItemProps,

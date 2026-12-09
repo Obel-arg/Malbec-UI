@@ -291,3 +291,18 @@ Table.Head = TableHead;
 Table.SortableHead = TableSortableHead;
 Table.Cell = TableCell;
 Table.Caption = TableCaption;
+
+/**
+ * Named parts — same components as `Table.Header` / `Table.Row` / … A Server Component can't read
+ * `Table.Row` off a client reference, so it imports these instead.
+ */
+export {
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortableHead,
+};

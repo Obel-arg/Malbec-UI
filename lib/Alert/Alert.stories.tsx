@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { SVGProps } from "react";
 import { Button } from "../Button/Button";
 import { Alert, type AlertProps } from "./Alert";
-import type { AlertVariant } from "./alert-variants";
+import type { AlertLayout, AlertVariant } from "./alert-variants";
 
 const TerminalIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
@@ -59,6 +59,10 @@ const meta = {
     variant: {
       control: "select",
       options: ["default", "destructive"] satisfies AlertVariant[],
+    },
+    layout: {
+      control: "select",
+      options: ["stacked", "inline"] satisfies AlertLayout[],
     },
   },
 } satisfies Meta<AlertProps>;
@@ -157,6 +161,44 @@ export const WithAction: Story = {
         <Alert.Action>
           <Button size="md" variant="primary">
             <Button.Text>Enable</Button.Text>
+          </Button>
+        </Alert.Action>
+      </Alert>
+    </div>
+  ),
+};
+
+/** A compact one-row alert without a title: icon, message and action on the same row. */
+export const Inline: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Alert, Button } from "@obel-arg/malbec-ui";
+
+<Alert variant="destructive" layout="inline">
+  <Alert.Icon>
+    <CircleAlert />
+  </Alert.Icon>
+  <Alert.Description>Couldn't load this section.</Alert.Description>
+  <Alert.Action>
+    <Button size="md" variant="outline">
+      <Button.Text>Retry</Button.Text>
+    </Button>
+  </Alert.Action>
+</Alert>`,
+      },
+    },
+  },
+  render: () => (
+    <div className="ui:w-full ui:max-w-md">
+      <Alert variant="destructive" layout="inline">
+        <Alert.Icon>
+          <AlertCircleIcon />
+        </Alert.Icon>
+        <Alert.Description>Couldn&apos;t load this section.</Alert.Description>
+        <Alert.Action>
+          <Button size="md" variant="outline">
+            <Button.Text>Retry</Button.Text>
           </Button>
         </Alert.Action>
       </Alert>

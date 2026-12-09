@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   type ColumnDef,
@@ -16,6 +16,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { Checkbox } from "../Checkbox/Checkbox";
+import { Skeleton } from "../Skeleton/Skeleton";
 import { useMalbecLabels } from "../i18n/MalbecLabelsProvider";
 import type { MalbecLabels } from "../i18n/labels";
 import { Table, type TableAppearance, type TableRootProps } from "../Table/Table";
@@ -34,6 +35,15 @@ export type DataTableRenderFooterContext<TData> = {
 export type DataTableRowEvent =
   | MouseEvent<HTMLTableRowElement>
   | KeyboardEvent<HTMLTableRowElement>;
+
+/**
+ * Attributes for one body row (`<tr>`), from `getRowProps`: `data-*` hooks for tests or analytics,
+ * `aria-*`, `className`, handlers. The table keeps its own `data-state`, and with `onRowClick` its
+ * `role` and `tabIndex`; your handlers run before the table's.
+ */
+export type DataTableRowProps = Omit<HTMLAttributes<HTMLTableRowElement>, "children"> & {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
 
 type DataTableOnRowSelectionChange<TData> = (selectedRows: TData[]) => void;
 
@@ -124,6 +134,18 @@ interface DataTableBaseProps<TData, TValue> {
    * the row somewhere else.
    */
   onRowClick?: (rowId: string, rowData: TData, event: DataTableRowEvent) => void;
+  /**
+   * Extra attributes for each body row, e.g. `(row) => ({ "data-testid": \`client-${row.id}\` })`.
+   * Not applied to the empty or loading rows.
+   */
+  getRowProps?: (row: TData, rowId: string) => DataTableRowProps;
+  /**
+   * While `true`, the body shows `skeletonCount` placeholder rows (one `Skeleton` per visible
+   * column) instead of `data` or `emptyLabel`, and the table carries `aria-busy`. Defaults to `false`.
+   */
+  loading?: boolean;
+  /** Number of placeholder rows while `loading`. Defaults to 5. */
+  skeletonCount?: number;
 }
 
 type DataTableWithRowSelectionProps<TData, TValue> = DataTableBaseProps<
@@ -223,6 +245,9 @@ export function DataTable<TData, TValue>({
   selectedRowIds,
   onSelectedRowIdsChange,
   onRowClick,
+  getRowProps,
+  loading = false,
+  skeletonCount = 5,
 }: DataTableProps<TData, TValue>) {
   const [innerSorting, setInnerSorting] = useState<SortingState>([]);
   const sorting = sortingProp ?? innerSorting;
@@ -345,6 +370,7 @@ export function DataTable<TData, TValue>({
         stackOnMobile={stackOnMobile}
         stickyHeader={stickyHeader}
         containerClassName={tableContainerClassName}
+        aria-busy={loading || undefined}
       >
         {tableChildrenStart}
         <Table.Header>
@@ -377,40 +403,68 @@ export function DataTable<TData, TValue>({
           ))}
         </Table.Header>
         <Table.Body className="ui:[&>tr:hover]:bg-background-200/50">
-          {table.getRowModel().rows.length ? (
-            table.getRowModel().rows.map((row) => (
+          {loading ? (
+            Array.from({ length: Math.max(1, skeletonCount) }, (_, index) => (
               <Table.Row
-                key={row.id}
-                data-state={row.getIsSelected() ? "selected" : undefined}
-                className={cn(isRowClickable && "ui:cursor-pointer")}
-                tabIndex={isRowClickable ? 0 : undefined}
-                role={isRowClickable ? "button" : undefined}
-                onClick={(event) => {
-                  if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
-                  onRowClick(row.id, row.original, event);
-                }}
-                onAuxClick={(event) => {
-                  if (event.button !== 1) return;
-                  if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
-                  onRowClick(row.id, row.original, event);
-                }}
-                onKeyDown={(event) => {
-                  if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
-                  if (event.key !== "Enter" && event.key !== " ") return;
-                  event.preventDefault();
-                  onRowClick(row.id, row.original, event);
-                }}
+                key={`skeleton-${index}`}
+                data-slot="data-table-skeleton-row"
+                className="ui:hover:bg-transparent"
               >
-                {row.getVisibleCells().map((cell) => (
+                {table.getVisibleLeafColumns().map((column) => (
                   <Table.Cell
-                    key={cell.id}
-                    className={dataCellClassName(cell.column, tableAppearance, stickySelectionColumn)}
+                    key={column.id}
+                    className={dataCellClassName(column, tableAppearance, stickySelectionColumn)}
                   >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    <Skeleton
+                      className={
+                        column.id === "select" ? "ui:mx-auto ui:size-4" : "ui:h-4 ui:w-full"
+                      }
+                    />
                   </Table.Cell>
                 ))}
               </Table.Row>
             ))
+          ) : table.getRowModel().rows.length ? (
+            table.getRowModel().rows.map((row) => {
+              const extra = getRowProps?.(row.original, row.id);
+              return (
+                <Table.Row
+                  {...extra}
+                  key={row.id}
+                  data-state={row.getIsSelected() ? "selected" : extra?.["data-state"]}
+                  className={cn(isRowClickable && "ui:cursor-pointer", extra?.className)}
+                  tabIndex={isRowClickable ? 0 : extra?.tabIndex}
+                  role={isRowClickable ? "button" : extra?.role}
+                  onClick={(event) => {
+                    extra?.onClick?.(event);
+                    if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
+                    onRowClick(row.id, row.original, event);
+                  }}
+                  onAuxClick={(event) => {
+                    extra?.onAuxClick?.(event);
+                    if (event.button !== 1) return;
+                    if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
+                    onRowClick(row.id, row.original, event);
+                  }}
+                  onKeyDown={(event) => {
+                    extra?.onKeyDown?.(event);
+                    if (!onRowClick || shouldIgnoreRowInteraction(event.target, event.currentTarget)) return;
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    onRowClick(row.id, row.original, event);
+                  }}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <Table.Cell
+                      key={cell.id}
+                      className={dataCellClassName(cell.column, tableAppearance, stickySelectionColumn)}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              );
+            })
           ) : (
             <Table.Row className="ui:h-[52px]! ui:hover:bg-transparent">
               <Table.Cell

@@ -125,3 +125,50 @@ export const Collapsed: Story = {
     </Breadcrumb>
   ),
 };
+
+/**
+ * The page title as the current crumb: `asChild` renders the page's own `<h1>` with
+ * `aria-current="page"` and the current-page styles. The heading keeps its role.
+ */
+export const PageAsHeading: Story = {
+  name: "Page as heading",
+  parameters: {
+    docs: {
+      source: {
+        code: `import Link from "next/link";
+import { Breadcrumb } from "@obel-arg/malbec-ui";
+
+<Breadcrumb>
+  <Breadcrumb.List>
+    <Breadcrumb.Item>
+      <Breadcrumb.Link asChild>
+        <Link href="/uso">Resumen</Link>
+      </Breadcrumb.Link>
+    </Breadcrumb.Item>
+    <Breadcrumb.Separator />
+    <Breadcrumb.Item>
+      <Breadcrumb.Page asChild>
+        <h1>Personas</h1>
+      </Breadcrumb.Page>
+    </Breadcrumb.Item>
+  </Breadcrumb.List>
+</Breadcrumb>`,
+      },
+    },
+  },
+  render: () => (
+    <Breadcrumb>
+      <Breadcrumb.List>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href="#">Resumen</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator />
+        <Breadcrumb.Item>
+          <Breadcrumb.Page asChild>
+            <h1>Personas</h1>
+          </Breadcrumb.Page>
+        </Breadcrumb.Item>
+      </Breadcrumb.List>
+    </Breadcrumb>
+  ),
+};

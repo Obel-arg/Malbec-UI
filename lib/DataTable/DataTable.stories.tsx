@@ -686,6 +686,68 @@ const columns: ColumnDef<SettlementRow>[] = [
   },
 };
 
+export const RowAttributes: Story = {
+  name: "With row attributes",
+  render: () => (
+    <DataTable
+      getRowId={(r) => r.id}
+      columns={settlementColumns}
+      data={settlementRows}
+      emptyLabel="Sin shows"
+      enableSorting={false}
+      getRowProps={(row, rowId) => ({ "data-testid": `settlement-${rowId}`, "data-show": row.show })}
+    />
+  ),
+  parameters: {
+    docs: {
+      source: {
+        code: `// \`getRowProps\` puts attributes on each body <tr>: test ids, data-* hooks, aria-*, a class.
+<DataTable
+  getRowId={(r) => r.id}
+  columns={columns}
+  data={rows}
+  emptyLabel="Sin shows"
+  getRowProps={(row, rowId) => ({ "data-testid": \`settlement-\${rowId}\`, "data-show": row.show })}
+/>
+
+// In a test: screen.getByTestId("settlement-1")`,
+      },
+    },
+  },
+};
+
+export const Loading: Story = {
+  render: () => (
+    <DataTable
+      getRowId={(r) => r.id}
+      columns={settlementColumns}
+      data={[]}
+      emptyLabel="Sin shows"
+      enableSorting={false}
+      loading
+      skeletonCount={4}
+    />
+  ),
+  parameters: {
+    docs: {
+      source: {
+        code: `// While the first page loads, the body shows placeholder rows (one per column) and the
+// table carries aria-busy. \`skeletonCount\` defaults to 5.
+const { data, isLoading } = useQuery(showsQuery);
+
+<DataTable
+  getRowId={(r) => r.id}
+  columns={columns}
+  data={data ?? []}
+  emptyLabel="Sin shows"
+  loading={isLoading}
+  skeletonCount={4}
+/>`,
+      },
+    },
+  },
+};
+
 // Wide enough to overflow a narrow shell, so the rows scroll sideways.
 const wideSettlementColumns: ColumnDef<SettlementRow, unknown>[] = settlementColumns.map((column) => {
   const meta = column.meta as { thClassName?: string; tdClassName?: string } | undefined;
