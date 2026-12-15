@@ -2,6 +2,24 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.4.0 — 2026-12-15
+
+The pieces of Salidas a la venta from Malbec Live (UI-15), approved by Isa in the 14/12 workshop, so any app that shows a launch, a capacity or a live state looks the same as Live. Everything is new: an app that upgrades without touching anything looks the same.
+
+### Components
+- **`DotSpiral`**: the dot spiral. Without `value` it is a loader (fills from the centre, shows the Malbec grape and goes back, in a loop); with `value` it lights that part of `total`, centre outwards, and each increase beats. When the first value arrives with the loader on screen, it settles into it. `tone="dark"` for a dark screen (TV). `onProgress` reports the loader's fill (0 to 1). Size it with `className` (e.g. `ui:size-64`). Still with reduced motion; not drawn off screen.
+- **`SlotNumber`**: a number that spins its changed digits like a slot machine and stops them left to right. Pass it already formatted.
+- **`RollingDigits`**: each changed digit drops into place, for a countdown clock.
+- **`LiveIndicator`**: the Malbec grape in the app's brand colour, beating with a ripple. It replaces the red "live" dot: put it inside a `Badge`, before `Badge.Text`.
+- **`Meter`**: a 4px occupancy bar with the % next to it, ink grey and green from 90% (`highlightFrom`). Renders nothing with `value={null}`.
+- **`Tile`**: the glass data tile of the live view (figure first, label below, optional `sub`), two per row.
+- **`GlowBackdrop`**: the backdrop of the spiral card, a faintly tinted halo that grows with `--fill` plus a paper grain. First child of a `relative isolate` container.
+
+### Tokens
+- New in `style.css`: `--color-malbec-on-dark`, `--color-malbec-tile`, `--color-malbec-tile-ring` and `--malbec-glow-rgb`.
+
+**What Live can delete when it upgrades:** `sale-launch-spiral.tsx`, `slot-number.tsx` with `slot-reels.ts`, `lib/sale-launches/spiral-model.ts`, `LiveGrape` in `live-header.tsx` (and its `live-blink`/`live-ripple` keyframes), `occupancy-bar.tsx`, `CountdownBackdrop`, `RollingDigits` and the tile classes of `live-kpis.tsx`.
+
 ## v2.3.0 — 2026-12-05
 
 Gaps that came up while migrating the Platform console to malbec-ui (UI-14). Everything is additive or opt-in: an app that upgrades without touching anything looks the same. Two small behaviour changes are called out below (reduced motion in `Skeleton` and clearing a controlled `Combobox`).
