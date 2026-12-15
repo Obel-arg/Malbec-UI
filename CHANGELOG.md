@@ -15,6 +15,9 @@ The pieces of Salidas a la venta from Malbec Live (UI-15), approved by Isa in th
 - **`Tile`**: the glass data tile of the live view (figure first, label below, optional `sub`), two per row.
 - **`GlowBackdrop`**: the backdrop of the spiral card, a faintly tinted halo that grows with `--fill` plus a paper grain. First child of a `relative isolate` container.
 
+### Patterns
+- **Patterns/Sale launch banner** in Storybook: the banner of the Live home built from these pieces, in every case (one live, two live, live and one today, three live and two today, only one today, opens in days, live without capacity), on desktop and on a phone. It is a composition, not a component: each app brings its data, its copy and which launch is the main one.
+
 ### Tokens
 - New in `style.css`: `--color-malbec-on-dark`, `--color-malbec-tile`, `--color-malbec-tile-ring` and `--malbec-glow-rgb`.
 
