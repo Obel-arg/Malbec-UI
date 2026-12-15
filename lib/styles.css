@@ -78,6 +78,15 @@
    */
   --color-malbec-unread: #ac3d39;
   /*
+   * Salidas a la venta (Malbec Live, Isa 14/12/2026). `on-dark`: the light ink of DotSpiral on a
+   * dark TV. `tile`: the glass of a Tile over the glow card, with its barely-there ring. `glow-rgb`:
+   * the faintly tinted light of GlowBackdrop (rgb channels, its alpha follows `--fill`).
+   */
+  --color-malbec-on-dark: #f4f4f5;
+  --color-malbec-tile: rgba(255, 255, 255, 0.7);
+  --color-malbec-tile-ring: rgba(26, 26, 31, 0.05);
+  --malbec-glow-rgb: 150 160 200;
+  /*
    * Service status (StatusIndicator, StatusHistory): ok / degraded / down / no data. The green,
    * amber and red of the Platform console at 55% of their saturation (chosen 04/12/2026). `-fill`
    * is the cell of the history strip, a little lighter; the text tone is the same hue darkened to pass AA on
@@ -431,6 +440,48 @@
   }
 }
 
+/*
+ * LiveIndicator (Salidas a la venta, Isa 14/12/2026): the grape beats and leaves a ripple each beat.
+ * The ripple is the brand colour at a quarter, as an opacity of the element (never a brand/25 fill).
+ */
+[data-slot="live-indicator"] {
+  animation: malbec-live-blink 1.6s ease-in-out infinite;
+}
+[data-slot="live-indicator-ripple"] {
+  opacity: 0;
+  animation: malbec-live-ripple 1.6s ease-out infinite;
+}
+@keyframes malbec-live-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+}
+@keyframes malbec-live-ripple {
+  0% {
+    opacity: 0.225;
+    transform: scale(0.4);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="live-indicator"] {
+    animation: none;
+  }
+  [data-slot="live-indicator-ripple"] {
+    display: none;
+  }
+}
+
 /* Less motion: the glyph still changes state, it just jumps. The signal stays, the motion goes. */
 @media (prefers-reduced-motion: reduce) {
   [data-slot="notification-bell-ring"][data-shaking],
@@ -641,6 +692,9 @@
   --color-pending-tile: var(--color-pending-tile);
   --color-pending-ink: var(--color-pending-ink);
   --color-malbec-unread: var(--color-malbec-unread);
+  --color-malbec-on-dark: var(--color-malbec-on-dark);
+  --color-malbec-tile: var(--color-malbec-tile);
+  --color-malbec-tile-ring: var(--color-malbec-tile-ring);
   --color-malbec-status-ok: var(--color-malbec-status-ok);
   --color-malbec-status-warn: var(--color-malbec-status-warn);
   --color-malbec-status-down: var(--color-malbec-status-down);

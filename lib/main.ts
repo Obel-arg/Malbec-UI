@@ -453,3 +453,20 @@ export type { SkeletonProps } from "./Skeleton/Skeleton";
 export type { SidebarCollapsible } from "./Sidebar/Sidebar";
 export type { NotificationBellProps } from "./NotificationBell/NotificationBell";
 export type { ConfirmDialogProps } from "./ConfirmDialog/ConfirmDialog";
+
+// Salidas a la venta (from Malbec Live, UI-15): the dot spiral, the slot number, the live grape,
+// the occupancy meter, the data tile and the glow card behind the spiral.
+export { DotSpiral } from "./DotSpiral/DotSpiral";
+export type { DotSpiralProps } from "./DotSpiral/DotSpiral";
+export { SlotNumber } from "./SlotNumber/SlotNumber";
+export type { SlotNumberProps } from "./SlotNumber/SlotNumber";
+export { RollingDigits } from "./SlotNumber/RollingDigits";
+export type { RollingDigitsProps } from "./SlotNumber/RollingDigits";
+export { LiveIndicator } from "./LiveIndicator/LiveIndicator";
+export type { LiveIndicatorProps } from "./LiveIndicator/LiveIndicator";
+export { Meter } from "./Meter/Meter";
+export type { MeterProps } from "./Meter/Meter";
+export { Tile } from "./Tile/Tile";
+export type { TileProps } from "./Tile/Tile";
+export { GlowBackdrop } from "./GlowBackdrop/GlowBackdrop";
+export type { GlowBackdropProps } from "./GlowBackdrop/GlowBackdrop";
