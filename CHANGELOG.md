@@ -16,6 +16,7 @@ The pieces of Salidas a la venta from Malbec Live (UI-15), approved by Isa in th
 - **`GlowBackdrop`**: the backdrop of the spiral card, a faintly tinted halo that grows with `--fill` plus a paper grain. First child of a `relative isolate` container.
 
 ### Patterns
+- **Patterns/Sale launch** in Storybook: the sale-launch page of Live (header with its status badge and the main block) in every state: scheduled (card with the spiral as a loader and the countdown), waiting for the first data, live (lit spiral, slot number and tiles), live without revenue permission, no new data, finished, and the whole opening, where the card dissolves into the page.
 - **Patterns/Sale launch banner** in Storybook: the banner of the Live home built from these pieces, in every case (one live, two live, live and one today, three live and two today, only one today, opens in days, live without capacity), on desktop and on a phone. It is a composition, not a component: each app brings its data, its copy and which launch is the main one.
 
 ### Tokens
