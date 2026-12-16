@@ -2,7 +2,7 @@ import type * as React from "react";
 import { cn } from "../utils/cn";
 
 export interface TileProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** La cifra, ya formateada. Arriba, en 15 px (17 px desde sm); 13 px si pasa de 10 caracteres. */
+  /** La cifra, ya formateada. Arriba, en 15 px (17 px desde sm), en un solo renglón. */
   value: React.ReactNode;
   /** Qué es la cifra, debajo en muted (sentence case, nunca en mayúsculas). */
   label: React.ReactNode;
@@ -12,10 +12,10 @@ export interface TileProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "c
 
 /**
  * La placa de dato de Salidas a la venta (Malbec Live, taller del 14/12/2026): vidrio claro sobre la tarjeta con halo,
- * filo de luz arriba y un contorno apenas marcado. La cifra primero y el label debajo. Van de a dos por fila.
+ * filo de luz arriba y un contorno apenas marcado. La cifra primero y el label debajo. Van todas a la par en una fila
+ * (taller del 15/12/2026, «A»): ver el pattern Sale launch.
  */
 export function Tile({ value, label, sub, className, ...rest }: TileProps) {
-  const long = typeof value === "string" && value.length > 10;
   return (
     <div
       data-slot="tile"
@@ -25,12 +25,7 @@ export function Tile({ value, label, sub, className, ...rest }: TileProps) {
       )}
       {...rest}
     >
-      <span
-        className={cn(
-          "ui:whitespace-nowrap ui:font-medium ui:tabular-nums ui:text-malbec-ink ui:sm:text-[17px] ui:sm:tracking-normal",
-          long ? "ui:text-[13px] ui:tracking-[-0.3px]" : "ui:text-[15px]",
-        )}
-      >
+      <span className="ui:whitespace-nowrap ui:text-[15px] ui:font-medium ui:tabular-nums ui:text-malbec-ink ui:sm:text-[17px]">
         {value}
       </span>
       <span className="ui:text-[12px] ui:leading-[15px] ui:text-malbec-muted-text">{label}</span>

@@ -47,14 +47,16 @@ describe("Salidas a la venta pieces (UI-15)", () => {
     expect(classesOf(screen.getByRole("meter").firstElementChild!)).toContain("ui:bg-(--color-malbec-badge-green-text)");
   });
 
-  it("Tile puts the figure first and shrinks figures longer than 10 characters", () => {
+  it("Tile puts the figure first and keeps long figures at full size", () => {
     const { container, rerender } = render(<Tile value="12.480" label="Vendidas" sub="a las 21:04" />);
     const tile = container.querySelector('[data-slot="tile"]')!;
     expect(tile.firstElementChild!.textContent).toBe("12.480");
     expect(classesOf(tile.firstElementChild!)).toContain("ui:text-[15px]");
     expect(classesOf(tile)).toEqual(expect.arrayContaining(["ui:rounded-[14px]", "ui:bg-malbec-tile"]));
     rerender(<Tile value="$ 1.234.567.890" label="Recaudación" />);
-    expect(classesOf(container.querySelector('[data-slot="tile"]')!.firstElementChild!)).toContain("ui:text-[13px]");
+    const long = classesOf(container.querySelector('[data-slot="tile"]')!.firstElementChild!);
+    expect(long).toEqual(expect.arrayContaining(["ui:text-[15px]", "ui:whitespace-nowrap"]));
+    expect(long).not.toContain("ui:text-[13px]");
   });
 
   it("GlowBackdrop sits behind the content and takes an explicit fill", () => {

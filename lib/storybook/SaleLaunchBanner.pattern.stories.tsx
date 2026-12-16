@@ -35,14 +35,14 @@ const PHOTO = {
 
 type Launch =
   | { kind: "live"; name: string; photos: string[]; opened: string; general?: string; sold: number; capacity: number | null; lastWindow: number | null }
-  | { kind: "soon"; name: string; photos: string[]; opens: string; general?: boolean; inTime: string; clock: [number, string][]; platform: string; dates: number };
+  | { kind: "soon"; name: string; photos: string[]; opens: string; general?: boolean; inTime: string; clock: [number, string][]; platforms: string[]; dates: number };
 
 const LIVE_A: Launch = { kind: "live", name: "Duki · Ameri Tour", photos: [PHOTO.duki], opened: "abrió a las 10:00", general: "Venta general en 2 d 4 h", sold: 32_418, capacity: 45_000, lastWindow: 612 };
 const LIVE_B: Launch = { kind: "live", name: "Aitana · Cuarto Azul", photos: [PHOTO.aitana], opened: "abrió a las 12:00", sold: 9_840, capacity: 18_000, lastWindow: 214 };
 const LIVE_C: Launch = { kind: "live", name: "Joao Gomes y Aitana", photos: [PHOTO.joao, PHOTO.aitana], opened: "abrió a las 14:00", sold: 2_310, capacity: null, lastWindow: null };
-const SOON_A: Launch = { kind: "soon", name: "Joao Gomes · Gira 2027", photos: [PHOTO.joao], opens: "Abre a las 18:00", inTime: "3 h 20 min", clock: [[3, "h"], [20, "min"]], platform: "Ticketek", dates: 2 };
-const SOON_B: Launch = { kind: "soon", name: "Babasónicos", photos: [], opens: "Venta general · abre a las 20:00", general: true, inTime: "5 h 20 min", clock: [[5, "h"], [20, "min"]], platform: "All Access", dates: 1 };
-const SOON_DAYS: Launch = { kind: "soon", name: "Duki · Estadio River", photos: [PHOTO.duki], opens: "Abre el jue 18/12, 10:00", inTime: "2 d 18 h", clock: [[2, "días"], [18, "h"], [0, "min"]], platform: "Ticketek", dates: 3 };
+const SOON_A: Launch = { kind: "soon", name: "Joao Gomes · Gira 2027", photos: [PHOTO.joao], opens: "Abre a las 18:00", inTime: "3 h 20 min", clock: [[3, "h"], [20, "min"]], platforms: ["Ticketek", "AllAccess"], dates: 2 };
+const SOON_B: Launch = { kind: "soon", name: "Babasónicos", photos: [], opens: "Venta general · abre a las 20:00", general: true, inTime: "5 h 20 min", clock: [[5, "h"], [20, "min"]], platforms: ["AllAccess"], dates: 1 };
+const SOON_DAYS: Launch = { kind: "soon", name: "Duki · Estadio River", photos: [PHOTO.duki], opens: "Abre el jue 18/12, 10:00", inTime: "2 d 18 h", clock: [[2, "días"], [18, "h"], [0, "min"]], platforms: ["Ticketek"], dates: 3 };
 
 const fmt = (n: number | null) => (n === null ? "—" : n.toLocaleString("es-AR"));
 const pctOf = (l: Extract<Launch, { kind: "live" }>) =>
@@ -177,7 +177,7 @@ function Main({ launch, onProgress }: { launch: Launch; onProgress: (p: number) 
             </p>
             <p className="ui:mt-2 ui:text-[15px] ui:font-light ui:text-malbec-ink">{launch.opens}</p>
             <ul className="ui:mt-2.5 ui:flex ui:flex-wrap ui:justify-center ui:gap-1.5 ui:sm:justify-start">
-              {[launch.platform, `${launch.dates} ${launch.dates === 1 ? "fecha" : "fechas"}`].map((chip) => (
+              {[...launch.platforms, `${launch.dates} ${launch.dates === 1 ? "fecha" : "fechas"}`].map((chip) => (
                 <li
                   key={chip}
                   className={cn("ui:inline-flex ui:h-[26px] ui:items-center ui:rounded-[8px] ui:px-2.5 ui:text-[12px] ui:text-malbec-icon", GLASS)}
@@ -219,7 +219,7 @@ function Mini({ launch, onPin, className }: { launch: Launch; onPin: () => void;
       <Name launch={launch} size="mini" />
       <span className={cn(FIGURE, "ui:mt-2 ui:text-[22px] ui:tracking-[-0.6px]")}>en {launch.inTime}</span>
       <span className="ui:mt-1 ui:text-[12px] ui:text-malbec-muted-text">
-        {launch.dates} {launch.dates === 1 ? "fecha" : "fechas"} · {launch.platform}
+        {launch.dates} {launch.dates === 1 ? "fecha" : "fechas"} · {launch.platforms.join(", ")}
       </span>
     </a>
   );
