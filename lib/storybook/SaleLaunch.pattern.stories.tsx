@@ -36,6 +36,18 @@ const GLASS = "ui:bg-malbec-tile ui:shadow-[inset_0_1px_0_white,0_0_0_1px_var(--
 const fmt = (n: number) => n.toLocaleString("es-AR");
 const CAPACITY = 45_000;
 
+/**
+ * One line per ticketing platform while the sale is tracked (MLIVE-514): minute by minute, the next hourly cut, or
+ * still without data. With a single platform and no per-platform state, the header keeps the one "next cut" line.
+ */
+type PlatformState = { name: string; line: string };
+const ONE_PLATFORM: PlatformState[] = [{ name: "Ticketek", line: "" }];
+const TWO_PLATFORMS: PlatformState[] = [
+  { name: "AllAccess", line: "AllAccess · Minuto a minuto" },
+  { name: "Ticketek", line: "Ticketek · Próximo corte 21:05" },
+];
+const platformNames = (platforms: PlatformState[]) => platforms.map((p) => p.name).join(", ");
+
 // ─── Header ───────────────────────────────────────────────────────────────────
 
 function StatusBadge({ phase }: { phase: Phase }) {
@@ -59,8 +71,9 @@ function StatusBadge({ phase }: { phase: Phase }) {
   );
 }
 
-function Header({ phase }: { phase: Phase }) {
+function Header({ phase, platforms }: { phase: Phase; platforms: PlatformState[] }) {
   const opened = phase === "live" || phase === "finished";
+  const perPlatform = phase === "live" && platforms.some((p) => p.line);
   return (
     <div className="ui:flex ui:flex-wrap ui:items-start ui:justify-between ui:gap-3">
       <div className="ui:min-w-0">
@@ -69,9 +82,16 @@ function Header({ phase }: { phase: Phase }) {
           <StatusBadge phase={phase} />
         </div>
         <p className="ui:m-0 ui:mt-1 ui:text-[13px] ui:text-malbec-muted-text">
-          Ticketek · 3 funciones · {opened ? "abrió" : "abre"} el lun 15/12, 10:00
-          {phase === "live" && " · Próximo corte en ~4 min"}
+          {platformNames(platforms)} · 3 funciones · {opened ? "abrió" : "abre"} el lun 15/12, 10:00
+          {phase === "live" && !perPlatform && " · Próximo corte en ~4 min"}
         </p>
+        {perPlatform && (
+          <ul className="ui:m-0 ui:mt-1 ui:flex ui:list-none ui:flex-wrap ui:gap-x-4 ui:gap-y-0.5 ui:p-0 ui:text-[13px] ui:text-malbec-muted-text">
+            {platforms.map((p) => (
+              <li key={p.name}>{p.line}</li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="ui:flex ui:items-center ui:gap-2">
         <Button variant="outline">
@@ -87,7 +107,7 @@ function Header({ phase }: { phase: Phase }) {
 
 // ─── Main block ───────────────────────────────────────────────────────────────
 
-function Countdown({ seconds }: { seconds: number }) {
+function Countdown({ seconds, platforms }: { seconds: number; platforms: PlatformState[] }) {
   const units: [number, string][] = [
     ...(seconds >= 86_400 ? [[Math.floor(seconds / 86_400), "días"] as [number, string]] : []),
     [Math.floor(seconds / 3600) % 24, "h"],
@@ -111,7 +131,7 @@ function Countdown({ seconds }: { seconds: number }) {
         lun 15/12, 10:00
       </p>
       <ul className="ui:m-0 ui:mt-3 ui:flex ui:list-none ui:flex-wrap ui:justify-center ui:gap-2 ui:p-0 ui:sm:justify-start">
-        {["Ticketek", "3 funciones", "45.000 de aforo"].map((chip) => (
+        {[platformNames(platforms), "3 funciones", "45.000 de aforo"].map((chip) => (
           <li
             key={chip}
             className={cn(
@@ -150,23 +170,31 @@ function LiveFigure({ sold, lastWindow }: { sold: number; lastWindow: number | n
   );
 }
 
+/**
+ * All side by side (Isa's workshop, 15/12/2026, «A»): one row, three with revenue and two without. Each tile takes the
+ * width of its content. If three don't fit in the column (a phone, or the side column of a 1280px screen), revenue
+ * goes on top at full width and the other two below, side by side: never one alone at the end. It measures the
+ * column with a container query, not the screen.
+ */
 function LiveTiles({ revenue }: { revenue: boolean }) {
   const tiles = [
-    revenue && { key: "revenue", value: "$ 1.296.720.000", label: "Recaudación" },
+    revenue && { key: "revenue", value: "$ 44.956.800.000", label: "Recaudación" },
     { key: "over90", value: "2 / 3", label: "Más del 90 % vendido" },
     { key: "since", value: "11 h 04 min", label: "Desde la apertura" },
   ].filter(Boolean) as { key: string; value: string; label: string }[];
+  const three = tiles.length === 3;
   return (
-    <div className="ui:mt-3 ui:grid ui:w-full ui:grid-cols-2 ui:gap-2 ui:sm:col-span-2 ui:sm:mt-0 ui:xl:col-span-1">
-      {tiles.map((tile, i) => (
-        // Odd count: the last one goes full width, so the mosaic has no gap.
-        <Tile
-          key={tile.key}
-          value={tile.value}
-          label={tile.label}
-          className={tiles.length % 2 === 1 && i === tiles.length - 1 ? "ui:col-span-2" : undefined}
-        />
-      ))}
+    <div className="ui:@container ui:mt-3 ui:w-full ui:sm:col-span-2 ui:sm:mt-0 ui:xl:col-span-1">
+      <div className={cn("ui:grid ui:w-full ui:grid-cols-2 ui:gap-2", three && "ui:@min-[460px]:grid-cols-[auto_auto_auto]")}>
+        {tiles.map((tile, i) => (
+          <Tile
+            key={tile.key}
+            value={tile.value}
+            label={tile.label}
+            className={three && i === 0 ? "ui:col-span-2 ui:@min-[460px]:col-span-1" : undefined}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -177,12 +205,14 @@ function SaleLaunchMain({
   lastWindow,
   revenue = true,
   countdown,
+  platforms,
 }: {
   phase: Phase;
   sold: number;
   lastWindow: number | null;
   revenue?: boolean;
   countdown: number;
+  platforms: PlatformState[];
 }) {
   const sectionRef = React.useRef<HTMLElement>(null);
   const setFill = React.useCallback((p: number) => sectionRef.current?.style.setProperty("--fill", p.toFixed(3)), []);
@@ -222,7 +252,7 @@ function SaleLaunchMain({
         )}
       />
       <div className="ui:min-w-0 ui:w-full">
-        {phase === "scheduled" && <Countdown seconds={countdown} />}
+        {phase === "scheduled" && <Countdown seconds={countdown} platforms={platforms} />}
         {phase === "waiting" && (
           <div className="ui:flex ui:min-w-0 ui:flex-col ui:gap-1">
             <p className="ui:m-0 ui:text-[17px] ui:tracking-[-0.3px] ui:text-malbec-ink ui:sm:text-[19px]">
@@ -247,11 +277,13 @@ function Page({
   ticking = phase === "live",
   revenue,
   notice,
+  platforms = ONE_PLATFORM,
 }: {
   phase: Phase;
   ticking?: boolean;
   revenue?: boolean;
   notice?: string;
+  platforms?: PlatformState[];
 }) {
   const [tick, setTick] = React.useState(0);
   React.useEffect(() => {
@@ -262,7 +294,7 @@ function Page({
   const sold = phase === "finished" ? 44_120 : Math.min(CAPACITY, 32_418 + (ticking ? tick * 211 : 0));
   return (
     <div className="malbec-font-sans ui:flex ui:w-full ui:max-w-[1180px] ui:flex-col ui:gap-6">
-      <Header phase={phase} />
+      <Header phase={phase} platforms={platforms} />
       {notice && <p className="ui:m-0 ui:text-[13px] ui:text-malbec-muted-text">{notice}</p>}
       <SaleLaunchMain
         phase={phase}
@@ -270,6 +302,7 @@ function Page({
         lastWindow={612 + (tick % 3) * 40}
         revenue={revenue}
         countdown={Math.max(0, 2 * 3600 + 14 * 60 + 9 - tick)}
+        platforms={platforms}
       />
     </div>
   );
@@ -292,8 +325,21 @@ const card = phase === "scheduled" || phase === "waiting";
   {/* scheduled: "Abre en" + <RollingDigits text="07" /> per unit + opening + chips
       waiting:   "Esperando el primer dato de la ticketera."
       live:      <SlotNumber text={formatInt(sold)} /> + "72 % de 45.000" + last window */}
-  <div className="grid grid-cols-2 gap-2"><Tile value="$ 1.296.720.000" label="Recaudación" />…</div>
-</section>`;
+  {/* Tiles all side by side; under 460px of column, revenue on top at full width and the other two below */}
+  <div className="@container">
+    <div className={cn("grid grid-cols-2 gap-2", three && "@min-[460px]:grid-cols-[auto_auto_auto]")}>
+      <Tile value="$ 44.956.800.000" label="Recaudación" className="col-span-2 @min-[460px]:col-span-1" />
+      <Tile value="2 / 3" label="Más del 90 % vendido" />
+      <Tile value="11 h 04 min" label="Desde la apertura" />
+    </div>
+  </div>
+</section>
+
+{/* Header: with more than one ticketing platform, one line per platform instead of "Próximo corte en ~4 min" */}
+<ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[13px] text-malbec-muted-text">
+  <li>AllAccess · Minuto a minuto</li>
+  <li>Ticketek · Próximo corte 21:05</li>
+</ul>`;
 
 const page = (props: React.ComponentProps<typeof Page>): Story => ({
   render: () => <Page {...props} />,
@@ -309,13 +355,26 @@ export const Waiting: Story = { name: "Esperando el primer dato", ...page({ phas
 /** Live: the spiral lit with what sold, the slot number, and the tiles. A sale cut every 4 seconds. */
 export const Live: Story = { name: "En vivo", ...page({ phase: "live" }) };
 
-/** Live without permission to see revenue: three tiles become two, and the last one goes full width. */
+/** Live without permission to see revenue: two tiles, side by side. */
 export const LiveWithoutRevenue: Story = { name: "En vivo sin recaudación", ...page({ phase: "live", revenue: false }) };
 
 /** No new data from the platform for a while: the figure stays still and a line says since when. */
 export const Stale: Story = {
   name: "Sin datos nuevos",
   ...page({ phase: "live", ticking: false, notice: "Sin datos nuevos desde las 20:51. Seguimos intentando." }),
+};
+
+/** Two ticketing platforms: the header lists each one with its own state instead of a single next cut. */
+export const TwoPlatforms: Story = { name: "Dos ticketeras", ...page({ phase: "live", platforms: TWO_PLATFORMS }) };
+
+/** One of two platforms is behind: the sale keeps going with the other, and the notice names the late one. */
+export const OnePlatformStale: Story = {
+  name: "Una ticketera atrasada",
+  ...page({
+    phase: "live",
+    platforms: TWO_PLATFORMS,
+    notice: "Ticketek: sin datos nuevos desde las 20:51. Seguimos intentando.",
+  }),
 };
 
 /** The live tracking ended: the spiral stays lit with the last figure. */

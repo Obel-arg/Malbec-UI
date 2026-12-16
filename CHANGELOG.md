@@ -2,6 +2,17 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.4.1 — 2026-12-16
+
+Brings Salidas a la venta up to date with what Malbec Live shipped after v2.4.0 (UI-15), so an app that uses these pieces still looks the same as Live.
+
+### Components
+- **`Tile`**: a long figure no longer shrinks to 13px on a phone; it stays at 15px (17px from `sm`) on one line. The tiles now go side by side in one row instead of two per row (see the pattern).
+
+### Patterns
+- **Patterns/Sale launch**: the live tiles go all side by side (Isa's workshop, 15/12, «A»): three with revenue, two without. When three don't fit in the column (a phone, or the side column of a 1280px screen), revenue goes on top at full width and the other two below. It is measured on the column with a container query (`@container` + `@min-[460px]:`). A launch with more than one ticketing platform lists each one in the header with its own state («AllAccess · Minuto a minuto», «Ticketek · Próximo corte 21:05») instead of a single next cut. New stories: two platforms, and one platform behind.
+- **Patterns/Sale launch banner**: a launch can have several ticketing platforms: one chip per platform in the main launch, and all of them after the dates in a mini.
+
 ## v2.4.0 — 2026-12-15
 
 The pieces of Salidas a la venta from Malbec Live (UI-15), approved by Isa in the 14/12 workshop, so any app that shows a launch, a capacity or a live state looks the same as Live. Everything is new: an app that upgrades without touching anything looks the same.
