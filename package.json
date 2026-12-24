@@ -83,7 +83,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && cp lib/tokens.css dist/tokens.css",
-    "lint": "eslint .",
+    "lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ .",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
