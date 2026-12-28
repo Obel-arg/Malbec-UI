@@ -99,6 +99,9 @@ export interface MalbecLabels {
   /** ShareDialog: closes once every step went through (failed steps close with `close`). */
   shareDone: string;
   shareRetry: string;
+  /** ShareChip: what the arrow says to a screen reader. */
+  shareSent: string;
+  shareReceived: string;
 }
 
 const unreadSuffix = (count: number) => (count > 0 ? ` (${count > 99 ? "99+" : count})` : "");
@@ -172,6 +175,8 @@ export const labelsEn: MalbecLabels = {
   shareReview: "I reviewed the data I'm about to share",
   shareDone: "Done",
   shareRetry: "Try again",
+  shareSent: "shared by you",
+  shareReceived: "shared with you",
 };
 
 export const labelsEs: MalbecLabels = {
@@ -241,6 +246,8 @@ export const labelsEs: MalbecLabels = {
   shareReview: "Revisé los datos que voy a compartir",
   shareDone: "Listo",
   shareRetry: "Reintentar",
+  shareSent: "compartido por vos",
+  shareReceived: "compartido con vos",
 };
 
 export const LABELS_BY_LOCALE: Record<MalbecLocale, MalbecLabels> = {
