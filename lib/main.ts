@@ -121,6 +121,26 @@ export type { Fact, FactListProps } from "./Status/FactList";
 export type { ServiceState } from "./Status/status-variants";
 export type { PctBlocksProps } from "./charts/PctBlocks";
 
+// Share between products (UI-16, ported from Malbec Live)
+export { ShareDialog, SHARE_LINKED_HOLD_MS, SHARE_STEP_REVEAL_MS } from "./Share/ShareDialog";
+export type {
+  ShareDialogBullet,
+  ShareDialogPhase,
+  ShareDialogProps,
+  ShareDialogStep,
+  ShareStepStatus,
+} from "./Share/ShareDialog";
+export { ShareShopWindow } from "./Share/ShareShopWindow";
+export type { ShareShopWindowProps } from "./Share/ShareShopWindow";
+export { ShareChip } from "./Share/ShareChip";
+export type { ShareChipProps } from "./Share/ShareChip";
+export { ProductLockup, LOCKUP_LINKED_MS, LOCKUP_TICK_MS } from "./Share/ProductLockup";
+export type { ProductLockupProps, ProductLockupState } from "./Share/ProductLockup";
+export { ProductIcon } from "./Share/ProductIcon";
+export type { ProductIconProps } from "./Share/ProductIcon";
+export { MALBEC_PRODUCTS, PRODUCT_NAMES } from "./Share/products";
+export type { MalbecProduct } from "./Share/products";
+
 // Round B: shell
 export { NotificationBell } from "./NotificationBell/NotificationBell";
 export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog";
