@@ -400,12 +400,14 @@ const CIRCLE =
 /**
  * Circles the destination by hand inside the subtitle, in the destination's colour. The text keeps its
  * colour: it's a mark, not green text. `inline-block` + `nowrap` so the oval never crosses a line
- * break; the side air comes from padding cancelled by a negative margin, so the text flows the same.
+ * break; the left air comes from padding cancelled by a negative margin, the right air is kept.
  */
 function ShareDialogHighlight({ children }: { children: React.ReactNode }) {
   const to = React.useContext(ShareDialogContext);
   return (
-    <span className="ui:relative ui:-mx-[0.75em] ui:inline-block ui:whitespace-nowrap ui:px-[0.75em]">
+    // The overhang only borrows space on the left, where there is always a space. On the right it is
+    // kept: what follows is often punctuation («…en Malbec Booking.»), and given back it fell inside the stroke.
+    <span className="ui:relative ui:-ml-[0.75em] ui:inline-block ui:whitespace-nowrap ui:px-[0.75em]">
       {children}
       <svg
         aria-hidden

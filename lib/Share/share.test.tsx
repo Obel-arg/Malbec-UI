@@ -81,6 +81,15 @@ describe("ShareDialog", () => {
     expect(highlight.style.color).toBe("var(--color-malbec-product-booking)");
   });
 
+  it("keeps punctuation that follows the highlight outside the oval", () => {
+    // «…en <u>Malbec Booking</u>.»: with the oval's right overhang given back by a negative margin,
+    // the period was drawn inside the stroke. The overhang only borrows space on the left (a space).
+    renderDialog();
+    const wrapper = document.querySelector('[data-slot="share-highlight"]')!.parentElement!;
+    expect(wrapper.className).toContain("ui:-ml-[0.75em]");
+    expect(wrapper.className).not.toMatch(/ui:-mx-|ui:-mr-/);
+  });
+
   it("enables sharing only once the data is reviewed and the destination is ready", () => {
     const { onShare, rerender } = renderDialog({ ready: false });
     expect(button("Sí, compartir").disabled).toBe(true);

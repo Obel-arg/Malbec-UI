@@ -60,7 +60,7 @@ const BULLETS = [
 
 const SUBTITLE = (
   <>
-    La venta se comparte con <ShareDialog.Highlight>Malbec Booking</ShareDialog.Highlight>
+    La venta se comparte con <ShareDialog.Highlight>Malbec Booking</ShareDialog.Highlight>.
   </>
 );
 
