@@ -2,6 +2,31 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.5.0 — 2026-12-28
+
+The share between products from Malbec Live (UI-16), approved by Isa on 21/12/2026, so every app shares the same way: the offer, the steps one by one and the two products linking. Everything is new: an app that upgrades without touching anything looks the same.
+
+### Components
+- **`ShareDialog`**: the share card. `stage="offer"` asks (bullets with their icon, what the destination needs as `children`, the «I reviewed the data» checkbox that enables sharing, «Not now» / «Yes, share»). `stage="progress"` shows the steps in `phases`, all pending until `resolved`, then one by one. When everything went through (or `succeeded`), the lockup links and, with `autoClose`, the card collapses to the hero and calls `onOpenChange(false)` on its own; `onLinked` fires the moment the tick appears, so what's behind the card changes in that same frame. A failed step keeps the card with its message and `onRetry`. It floats without a veil, the rest of the page stays usable, and it doesn't close on an outside click or halfway through the steps. `ShareDialog.Highlight` circles the destination by hand in the subtitle, in the destination's colour.
+- **`ShareShopWindow`**: the lockup at 58px with a footer, to open the share (`state="offer"`, with an arrow) or to show it made (`state="shared"`, sealed lockup, a second line for when and who).
+- **`ProductLockup`**: two products joined by two orbits; `state="linked"` plays the link, `"settled"` draws it already made. `from` and `to` take `live`, `artist`, `booking`, `records` and `publishing`.
+- **`ShareChip`**: the direction mark (C2): the product's grape, who is on the other side, ↗ `sent` or ↙ `received`, the detail in `tooltip`, and `quiet` when the shared data isn't current.
+- **`ProductIcon`**: the app icon of each product, in its colour.
+
+Every text comes in by props. The buttons and the checkbox default to new `MalbecLabels` (`shareConfirm`, `shareLater`, `shareReview`, `shareDone`, `shareRetry`, plus `shareSent`/`shareReceived` for the chip's aria-label), in ES and EN.
+
+### Differences from Live
+- The hand-drawn circle takes the destination's colour (in Live it was always Artist's green, Booking included).
+- The step marks use the status tokens (`malbec-status-ok` / `-down`) instead of Tailwind's emerald and rose.
+- While the steps run the button says «Listo», and «Cerrar» only once they finished with a failure.
+- Records and Publishing had never been drawn in the lockup: their icon is the one Artist ships, their ink their preset primary, and the comet's hue their dark primary. **Pending Isa's review.**
+- Dark mode exists now (tokens only), but it was never reviewed on screen: see the `Components/Share/Dark` story.
+
+### Tokens
+- New in `style.css`: `--color-malbec-product-{live,artist,booking,records,publishing}` and their `-hue`, `--color-malbec-share-rail` and `--color-malbec-share-dot`.
+
+**What Live can delete when it upgrades:** `share-artist-overlay.tsx`, `share-artist-header.tsx`, `share-artist-lockup.tsx`, `share-artist-prompt.tsx`, `share-artist-shop-window.tsx`, `share-collapse.tsx`, `share-progress.tsx`, `share-progress-panel.tsx`, `share-review-confirm.tsx`, `hand-circle.tsx`, `share-recipient-chip.tsx`, `booking-received-chip.tsx` and the `app-icon-*-nobg.svg` / `logo-*-grape.svg` assets. `share-invite-fields.tsx`, `share-recipient-chips.tsx` (integration flags) and `use-share-prompt.ts` stay in Live.
+
 ## v2.4.1 — 2026-12-16
 
 Brings Salidas a la venta up to date with what Malbec Live shipped after v2.4.0 (UI-15), so an app that uses these pieces still looks the same as Live.
