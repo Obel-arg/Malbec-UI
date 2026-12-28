@@ -81,13 +81,15 @@ describe("ShareDialog", () => {
     expect(highlight.style.color).toBe("var(--color-malbec-product-booking)");
   });
 
-  it("keeps punctuation that follows the highlight outside the oval", () => {
-    // «…en <u>Malbec Booking</u>.»: with the oval's right overhang given back by a negative margin,
-    // the period was drawn inside the stroke. The overhang only borrows space on the left (a space).
+  it("closes the oval around the punctuation that follows, with air before the previous word", () => {
+    // Decided on 28/12/2026: «…en <u>Malbec Booking</u>.» keeps the period inside the oval, as in Live, but the
+    // oval no longer touches the previous word. The right overhang is given back in full (the period
+    // slips under it); on the left only part of it, so the stroke clears «con».
     renderDialog();
     const wrapper = document.querySelector('[data-slot="share-highlight"]')!.parentElement!;
-    expect(wrapper.className).toContain("ui:-ml-[0.75em]");
-    expect(wrapper.className).not.toMatch(/ui:-mx-|ui:-mr-/);
+    expect(wrapper.className).toContain("ui:-mr-[0.75em]");
+    expect(wrapper.className).toContain("ui:-ml-[0.15em]");
+    expect(wrapper.className).not.toContain("ui:-mx-");
   });
 
   it("enables sharing only once the data is reviewed and the destination is ready", () => {
