@@ -20,7 +20,7 @@ Every text comes in by props. The buttons and the checkbox default to new `Malbe
 - The step marks use the status tokens (`malbec-status-ok` / `-down`) instead of Tailwind's emerald and rose.
 - While the steps run the button says «Listo», and «Cerrar» only once they finished with a failure.
 - Records and Publishing had never been drawn in the lockup: their icon is the one Artist ships, their ink their preset primary, and the comet's hue their dark primary. **Pending Isa's review.**
-- Dark mode exists now (tokens only), but it was never reviewed on screen: see the `Components/Share/Dark` story.
+- Light only, like in Live: dark mode waits for Isa.
 
 ### Tokens
 - New in `style.css`: `--color-malbec-product-{live,artist,booking,records,publishing}` and their `-hue`, `--color-malbec-share-rail` and `--color-malbec-share-dot`.

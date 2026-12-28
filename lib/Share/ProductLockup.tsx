@@ -226,7 +226,7 @@ export function ProductLockup({ from, to, size = 92, state = "idle", className, 
 function Tile({ product, size }: { product: MalbecProduct; size: number }) {
   return (
     <span
-      className="ui:relative ui:z-10 ui:block ui:bg-background-200 ui:shadow-[0_0_0_1px_white,0_0_0_2.5px_var(--color-background-300)] ui:dark:shadow-[0_0_0_1px_var(--color-background-300),0_0_0_2.5px_var(--color-background-200)]"
+      className="ui:relative ui:z-10 ui:block ui:bg-background-200 ui:shadow-[0_0_0_1px_white,0_0_0_2.5px_var(--color-background-300)]"
       style={{ width: size, height: size, borderRadius: "12.91%" }}
     >
       <ProductIcon product={product} size={size} />

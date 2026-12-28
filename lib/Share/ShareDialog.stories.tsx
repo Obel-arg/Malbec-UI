@@ -401,28 +401,3 @@ export const Chips: Story = {
     },
   },
 };
-
-/** Dark mode: tokens only, but never reviewed on screen (Live shows the card in light). For Isa to look at. */
-export const Dark: Story = {
-  render: () => (
-    <div className="dark ui:rounded-xl ui:bg-background-100 ui:p-8">
-      <div className="ui:flex ui:flex-col ui:gap-6">
-        <ProductLockup from="live" to="artist" state="settled" />
-        <ShareShopWindow from="records" to="artist" state="offer" label="Compartir con el management" onClick={() => {}} />
-        <div className="ui:flex ui:gap-2">
-          <ShareChip product="booking" direction="received" label="Booking" />
-          <ShareChip product="artist" direction="sent" label="Management Sur" />
-        </div>
-      </div>
-    </div>
-  ),
-  parameters: {
-    docs: {
-      source: {
-        code: `<div className="dark">
-  <ProductLockup from="live" to="artist" state="settled" />
-</div>`,
-      },
-    },
-  },
-};
