@@ -36,14 +36,16 @@ export function ShareShopWindow({ from, to, state, label, detail, onClick, class
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "ui:malbec-font-sans ui:block ui:w-full ui:overflow-hidden ui:rounded-xl ui:border ui:border-background-300 ui:bg-background-200 ui:text-left",
+        "ui:malbec-font-sans ui:flex ui:w-full ui:flex-col ui:overflow-hidden ui:rounded-xl ui:border ui:border-background-300 ui:bg-background-200 ui:text-left",
         onClick &&
           "ui:cursor-pointer ui:transition-shadow ui:outline-none ui:hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] ui:focus-visible:ring-2 ui:focus-visible:ring-focus ui:focus-visible:ring-offset-2 ui:focus-visible:ring-offset-background-100",
         className,
       )}
       {...rest}
     >
-      <span className="ui:relative ui:grid ui:h-24 ui:place-items-center">
+      {/* A column, not a block: a <button> centres its content, so stretched by its container it
+          showed a strip of the band under the footer. Here the band takes the extra height. */}
+      <span className="ui:relative ui:grid ui:min-h-24 ui:flex-1 ui:place-items-center">
         <ShareDotField />
         <ProductLockup from={from} to={to} size={58} state={state === "shared" ? "settled" : "idle"} />
       </span>

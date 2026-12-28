@@ -221,6 +221,15 @@ describe("ShareShopWindow", () => {
     expect(container.querySelector('[data-slot="product-lockup"]')!.getAttribute("data-state")).toBe("settled");
     expect(screen.getByText("El 12/12/2026")).toBeTruthy();
   });
+
+  it("stretched by its container, grows the band and keeps the footer at the bottom", () => {
+    // A <button> centres its content vertically: stretched in a grid row, it left a strip of the band
+    // showing under the footer. As a column, the band takes the extra height instead.
+    const { container } = render(<ShareShopWindow from="live" to="artist" state="offer" label="Compartir" onClick={() => {}} />);
+    const root = container.querySelector('[data-slot="share-shop-window"]')!;
+    expect(root.className).toContain("ui:flex-col");
+    expect(root.firstElementChild!.className).toContain("ui:flex-1");
+  });
 });
 
 describe("ShareChip", () => {
