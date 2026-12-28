@@ -92,6 +92,13 @@ export interface MalbecLabels {
   statusWarn: string;
   statusDown: string;
   statusUnknown: string;
+  /** ShareDialog: the offer's buttons and the review checkbox that enables sharing. */
+  shareConfirm: string;
+  shareLater: string;
+  shareReview: string;
+  /** ShareDialog: closes once every step went through (failed steps close with `close`). */
+  shareDone: string;
+  shareRetry: string;
 }
 
 const unreadSuffix = (count: number) => (count > 0 ? ` (${count > 99 ? "99+" : count})` : "");
@@ -160,6 +167,11 @@ export const labelsEn: MalbecLabels = {
   statusWarn: "Degraded",
   statusDown: "Down",
   statusUnknown: "No data",
+  shareConfirm: "Yes, share",
+  shareLater: "Not now",
+  shareReview: "I reviewed the data I'm about to share",
+  shareDone: "Done",
+  shareRetry: "Try again",
 };
 
 export const labelsEs: MalbecLabels = {
@@ -224,6 +236,11 @@ export const labelsEs: MalbecLabels = {
   statusWarn: "Degradado",
   statusDown: "Caído",
   statusUnknown: "Sin datos",
+  shareConfirm: "Sí, compartir",
+  shareLater: "En otro momento",
+  shareReview: "Revisé los datos que voy a compartir",
+  shareDone: "Listo",
+  shareRetry: "Reintentar",
 };
 
 export const LABELS_BY_LOCALE: Record<MalbecLocale, MalbecLabels> = {
