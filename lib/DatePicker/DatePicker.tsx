@@ -68,7 +68,8 @@ function resolveInitialMonth(
 }
 
 function formatDateValue(date: Date, locale?: Locale): string {
-  return format(date, "MMM dd, yyyy", { locale });
+  const pattern = locale?.code.startsWith("es") ? "dd/MM/yyyy" : "MMM dd, yyyy";
+  return format(date, pattern, { locale });
 }
 
 function formatRangeValue(range: DateRange, locale?: Locale): string | null {
