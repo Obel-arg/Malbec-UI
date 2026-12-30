@@ -2,6 +2,11 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.5.1 — 2026-12-30
+
+### Fixes
+- **`DatePicker.Trigger`**: with a Spanish `locale`, the chosen date now reads day first: `09/09/2026` instead of `sep 09, 2026`, and `30/11/2026 - 30/12/2026` in a range. Before, only the month name was translated and the order stayed English. **This changes what is seen in Spanish** in every `DatePicker.Trigger` without `children`; there is nothing to do when upgrading. In English, or without `locale`, it looks the same, and `children` still replace the text.
+
 ## v2.5.0 — 2026-12-28
 
 The share between products from Malbec Live (UI-16), approved by Isa on 21/12/2026, so every app shares the same way: the offer, the steps one by one and the two products linking. Everything is new: an app that upgrades without touching anything looks the same.
