@@ -33,7 +33,7 @@ Arreglá esto primero. TypeScript te marca cada caso.
 
 | Cambio | Qué hacer |
 |---|---|
-| `Form`, `useForm`, `withForm`, `withFieldGroup` ya no salen de `malbec-ui` | Importalos de **`malbec-ui/form`**. Desde la 2.6, `@tanstack/react-form` viene con la librería y no hace falta instalarlo; entre la 2.0 y la 2.5 es peer opcional y la app que usa forms tiene que tenerlo. |
+| `Form`, `useForm`, `withForm`, `withFieldGroup` ya no salen de `malbec-ui` | Importalos de **`malbec-ui/form`**. Desde la 2.6, `@tanstack/react-form` viene con la librería y no hay que instalarlo: lo que se usa de TanStack (`revalidateLogic`, `formOptions`, `useStore`…) también sale de `malbec-ui/form`; entre la 2.0 y la 2.5 es peer opcional y la app que usa forms tiene que tenerlo. |
 | `DataTable` exige `emptyLabel` | Pasá el texto del vacío en el idioma de la app. Si pasás un string, se muestra como `EmptyState` `row`. |
 | `onRowSelectionChange` sin `rowSelection` | `rowSelection` pasó a ser `false` por defecto. Agregá `rowSelection` a las tablas que seleccionan filas. |
 | No existe más `PageHeader` | Es un patrón, no un componente. Copiá el JSX de Storybook → **Patterns/Page header** (ver [2.8](#28-encabezado-de-página)). |

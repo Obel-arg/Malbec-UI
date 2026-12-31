@@ -33,7 +33,7 @@ const EXPECTED = {
     "booking",
     "platform",
   ],
-  "/form": ["Form", "useForm", "withForm", "withFieldGroup", "FormServerError", "setServerErrors"],
+  "/form": ["Form", "useForm", "withForm", "withFieldGroup", "FormServerError", "setServerErrors", "useFieldContext", "useFormContext", "createFieldMap", "formOptions", "revalidateLogic", "useStore"],
   "/markdown": ["Markdown"],
   "/charts": ["CHART_LABEL_INK", "CHART_AXIS_TEXT", "CHART_TICK", "SERIES_INK", "PCT_BLOCK_EMPTY", "SINGLE_MARK_STYLE", "TOOLTIP_CARD_CLASS", "areaColor"],
   "/theme/presets": ["live", "malbecRecords", "artist", "publishing", "booking", "platform"],

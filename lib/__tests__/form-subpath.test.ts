@@ -32,6 +32,14 @@ describe("@tanstack/react-form ships with the library (2.6)", () => {
     });
   });
 
+  it("malbec-ui/form is enough on its own: apps never import from @tanstack/react-form", () => {
+    for (const name of ["revalidateLogic", "formOptions", "createFieldMap", "useStore", "useFieldContext", "useFormContext"]) {
+      expect(form).toHaveProperty(name);
+    }
+    const stories = readFileSync("lib/Form/Form.stories.tsx", "utf8");
+    expect(stories).not.toContain('from "@tanstack/react-form"');
+  });
+
   it("server errors live in malbec-ui/form only", () => {
     for (const name of ["FormServerError", "setServerErrors"]) {
       expect(form).toHaveProperty(name);
