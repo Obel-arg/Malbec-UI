@@ -10,10 +10,13 @@ ignoreScripts: true
 
 # Transitivas con advisories Critical/High (gate de PR a main, UI-12):
 # - cross-spawn GHSA-ghv9-86vm-4v8m (critical) → fix en 7.1.0. Viene de ESLint y Storybook.
-# - ws GHSA-37g9-w4hg-h9qr (high) → fix en 8.23.0. Viene de Storybook.
+# - ws GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w,
+#   GHSA-25qv-j4h4-x525 (high) → fix en 8.23.4. Viene de Storybook.
+# - js-yaml GHSA-2xrw-5p2q-h55j (high) → fix en 4.3.3. Viene de ESLint.
 overrides:
   cross-spawn: 7.1.2
-  ws: 8.23.0
+  js-yaml: 4.3.3
+  ws: 8.23.4
 
 # Excepciones a la cuarentena, con pin exacto y aprobación del dev.
 # cross-spawn@7.1.2: fix de un advisory critical publicado el 2026-11-29. Aprobado por Nico
