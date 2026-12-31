@@ -2,6 +2,13 @@
 
 All notable changes to Malbec UI are documented here.
 
+## v2.6.0 — 2027-01-04
+
+### Dependencies
+- **`@tanstack/react-form` now comes with the library.** It was an optional peer that each app using `malbec-ui/form` had to install; now it is a regular dependency, like `@tanstack/react-table`. Nothing changes on screen or in the API, and forms are still imported from `malbec-ui/form`: an app that doesn't import that subpath doesn't bundle it.
+- **`malbec-ui/form` exports what forms need from TanStack**, so no app imports from `@tanstack/react-form`: `revalidateLogic`, `formOptions`, `createFieldMap`, `useStore`, `useFieldContext` and `useFormContext` (for custom fields inside `form.AppField` / `form.AppForm`), and the types `AnyFormApi`, `AnyFieldApi`, `FormOptions`, `FormValidateOrFn`, `FormAsyncValidateOrFn`, `ValidationLogicFn`, `StandardSchemaV1`, `DeepKeys` and `DeepValue`.
+- **What to do when upgrading:** an app that installed `@tanstack/react-form` (Artist) can remove it from its `package.json`, and import from `malbec-ui/form` anything it took from there.
+
 ## v2.5.1 — 2026-12-30
 
 ### Fixes

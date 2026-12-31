@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { revalidateLogic } from "@tanstack/react-form";
+import { revalidateLogic } from "../form";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "../Button/Button";
@@ -36,8 +36,8 @@ function fieldIsInvalid(meta: {
  * typed form, then `form.AppField` to bind controls — `name` is keyof-checked
  * against your `defaultValues`, and `field.state.value` is typed accordingly.
  *
- * Import it from `@obel-arg/malbec-ui/form` and install `@tanstack/react-form` (an optional
- * peer: apps without forms don't need it).
+ * Import everything from `@obel-arg/malbec-ui/form`, including what comes from TanStack
+ * (`revalidateLogic`, `formOptions`, `useStore`…). Apps don't install `@tanstack/react-form`.
  *
  * ```tsx
  * import { Form, useForm } from "@obel-arg/malbec-ui/form";
@@ -1818,9 +1818,14 @@ export const ServerErrors: Story = {
   parameters: {
     docs: {
       source: {
-        code: `import { revalidateLogic } from "@tanstack/react-form";
-import { Button, Field, Input } from "@obel-arg/malbec-ui";
-import { Form, FormServerError, setServerErrors, useForm } from "@obel-arg/malbec-ui/form";
+        code: `import { Button, Field, Input } from "@obel-arg/malbec-ui";
+import {
+  Form,
+  FormServerError,
+  revalidateLogic,
+  setServerErrors,
+  useForm,
+} from "@obel-arg/malbec-ui/form";
 
 function ClientForm() {
   const form = useForm({
