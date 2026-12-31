@@ -6,13 +6,15 @@ import * as form from "../form";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const main = readFileSync("lib/main.ts", "utf8");
 
-describe("@tanstack/react-form is an optional peer (2.0)", () => {
-  it("is marked optional in peerDependenciesMeta", () => {
-    expect(pkg.peerDependencies["@tanstack/react-form"]).toBeDefined();
-    expect(pkg.peerDependenciesMeta?.["@tanstack/react-form"]?.optional).toBe(true);
+describe("@tanstack/react-form ships with the library (2.6)", () => {
+  it("is a regular dependency, so apps don't install it", () => {
+    expect(pkg.dependencies["@tanstack/react-form"]).toBeDefined();
+    expect(pkg.peerDependencies).not.toHaveProperty("@tanstack/react-form");
+    expect(pkg.peerDependenciesMeta).not.toHaveProperty("@tanstack/react-form");
+    expect(pkg.devDependencies).not.toHaveProperty("@tanstack/react-form");
   });
 
-  it("the main barrel never imports the Form module, so it loads without the package", () => {
+  it("the main barrel never imports the Form module, so apps without forms don't bundle it", () => {
     expect(main).not.toMatch(/\.\/Form\//);
     for (const name of ["Form", "useForm", "withForm", "withFieldGroup"]) {
       expect(api).not.toHaveProperty(name);

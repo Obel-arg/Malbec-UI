@@ -36,8 +36,8 @@ function fieldIsInvalid(meta: {
  * typed form, then `form.AppField` to bind controls — `name` is keyof-checked
  * against your `defaultValues`, and `field.state.value` is typed accordingly.
  *
- * Import it from `@obel-arg/malbec-ui/form` and install `@tanstack/react-form` (an optional
- * peer: apps without forms don't need it).
+ * Import it from `@obel-arg/malbec-ui/form`. `@tanstack/react-form` comes with the library; install
+ * it in the app only to import from it directly (e.g. `revalidateLogic`).
  *
  * ```tsx
  * import { Form, useForm } from "@obel-arg/malbec-ui/form";
